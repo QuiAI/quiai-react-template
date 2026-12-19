@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["src/main.tsx", "src/sdk/index.ts"],
+  "entry": ["src/main.tsx", "src/sdk/index.ts", "src/components/ui/**/*.{ts,tsx}"],
   "project": ["src/**/*.{ts,tsx}"],
   "ignore": ["src/mocks/**"],
   "ignoreDependencies": [
