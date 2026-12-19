@@ -24,7 +24,7 @@
 - 联调 mock 放 `src/mocks/`；样式语义 Token 维护在 `src/styles/`。
 
 ## 4. 技术栈红线速查（以 `qforge catalog --json` 为准）
-- **禁止新增/导入**：`axios`、`react-router` / `react-router-dom`、`dayjs` / `moment`、`lodash` / `lodash-es`、`ahooks`、`xlsx`、`i18next`（本项目明确不做 i18n）。
+- **禁止新增/导入**：`axios`、`react-router` / `react-router-dom`、`dayjs` / `moment`、`lodash` / `lodash-es`、`ahooks`、`xlsx`（`i18next` / `react-i18next` 按需准入）。
 - **统一替代**：请求走 `@/sdk`（`openapi-fetch` + TanStack Query）；日期用 `date-fns`；工具用 `es-toolkit`；Hooks 用 `usehooks-ts`；导出用 `exceljs`；状态持久化用 Zustand `persist`。
 - **业务层禁区**（`src/sdk/**`、`src/mocks/**`、`*.test.ts(x)` 豁免）：
   - 禁裸 `fetch()`、禁直接读写 `localStorage`、禁直接引入 `@sentry/react`。
