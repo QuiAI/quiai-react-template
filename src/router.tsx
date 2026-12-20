@@ -12,7 +12,7 @@ const rootRoute = createRootRoute({
   component: () => (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border px-6 py-3 text-sm font-medium">
-        Quiteer Forge Admin Template
+        QuiAI Forge Admin Template
       </header>
       <main className="p-6">
         <Outlet />
