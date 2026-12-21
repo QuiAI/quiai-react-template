@@ -24,7 +24,6 @@ import {
   transformMenuToSearchMenus,
   getSelectedMenuKeyPathByKey,
 } from '@/store/modules/route/shared'
-import { routes } from '@/router/modules'
 import { transformAuthRouteToMenu } from '@/utils/router/menu'
 import { createFormRules } from '@/hooks/common/form'
 import { useAuth } from '@/hooks/business/auth'
@@ -124,16 +123,13 @@ assert.deepEqual(
   resolveAccess([dev], 'debug', [{ ...dev, meta: { title: '调试' } }], false).routes,
   [],
 )
-const menus = transformAuthRouteToMenu(routes)
-assert.deepEqual(getSelectedMenuKeyPathByKey('plugin_charts_antv', menus), [
-  'plugin',
-  'plugin_charts',
-  'plugin_charts_antv',
+const menus = transformAuthRouteToMenu([
+  { ...root, children: [admin, { ...dev, meta: { ...dev.meta, hideInMenu: true } }] },
 ])
-assert.ok(
-  !transformMenuToSearchMenus(menus).some(
-    (item) => item.children || item.key === 'function_tab-detail',
-  ),
+assert.deepEqual(getSelectedMenuKeyPathByKey('reports', menus), ['home', 'reports'])
+assert.deepEqual(
+  transformMenuToSearchMenus(menus).map((item) => item.key),
+  ['reports'],
 )
 
 const tabRoute = { ...admin, meta: { ...admin.meta, multiTab: true } }

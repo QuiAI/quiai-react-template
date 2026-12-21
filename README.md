@@ -20,9 +20,9 @@ QuiAI Forge 配套的 React 19 后台管理起手模板，沿用 `qforge` 技术
 
 ## 页面和路由
 
-默认只挂载空白首页。`src/router/modules/` 保留 Soybean 的路由元数据，`src/router/routes/index.ts` 的 `views` 按路由名绑定 React 页面。未绑定页面的示例配置不会出现在导航、搜索和页签中。首页查询参数保留 `page=1` 和 `status=all` 的默认值，地址栏省略默认参数。
+模板只注册首页。业务页面从 [src/features/home/page.tsx](src/features/home/page.tsx) 开始，首页路由位于 [src/router/modules/home.ts](src/router/modules/home.ts)。业务模块在 `src/features/<模块>/page.tsx` 导出默认组件，`src/router/routes/index.ts` 按路由名绑定页面。
 
-`src/features/` 中保留表格、图表、校验和模拟数据等可独立引用的逻辑。主题、布局和颜色转换沿用原模块路径，统一引用 registry 安装的实现。菜单、面包屑、多页签和语言包分别位于 `src/utils/router/`、`src/store/modules/tab/`、`src/locales/`。已保留 v0.10.4 的示例配置。权限、请求、页签、主题与构建等模块对照 v2.3.1 迁移，详见[源码对照和接入说明](docs/soybean-admin-2.3.1.md)。
+主题和布局复用 registry 安装的组件。权限、请求、页签、主题与构建等模块对照 Soybean Admin v2.3.1 迁移，详见[源码对照和接入说明](docs/soybean-admin-2.3.1.md)。`src/mocks/handlers.ts` 留作项目的 MSW 接口入口，默认没有模拟业务数据。
 
 用 `pnpm gen-route reports_detail --dry-run` 预览页面与路由文件路径，去掉 `--dry-run` 后生成。默认启用静态权限，新增页面需登录。用 `pnpm cleanup --dry-run` 检查本地构建产物和 Vite 缓存的清理范围。
 

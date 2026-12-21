@@ -4,20 +4,14 @@ import {
   createRouter,
   createHashHistory,
   createMemoryHistory,
-  stripSearchParams,
   redirect,
 } from '@tanstack/react-router'
-import { z } from 'zod'
 import { BasicLayout } from '@/layouts/basic-layout'
 import { registered, views } from '@/router/routes'
 import { useRouteStore } from '@/store/modules/route'
 import { requireAccess } from '@/router/guard/route'
 
 const rootRoute = createRootRoute({ component: BasicLayout })
-const ordersSearchSchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  status: z.enum(['all', 'pending', 'paid', 'cancelled']).default('all'),
-})
 
 function routedView(name: string) {
   return function RoutedView() {
@@ -29,8 +23,6 @@ function routedView(name: string) {
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  validateSearch: ordersSearchSchema,
-  search: { middlewares: [stripSearchParams(ordersSearchSchema.parse({}))] },
   beforeLoad: ({ location }) => requireAccess('home', location.pathname + location.searchStr),
   component: routedView('home'),
 })

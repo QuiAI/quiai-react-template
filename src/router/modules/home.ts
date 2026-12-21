@@ -5,7 +5,6 @@ const home: AuthRoute.Route = {
   meta: {
     title: '首页',
     i18nKey: 'route.home',
-    i18nTitle: 'routes.home',
     icon: 'mdi:monitor-dashboard',
     order: 0,
     requiresAuth: true,

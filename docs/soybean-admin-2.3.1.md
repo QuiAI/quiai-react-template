@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `.env*`、`vite.config.ts`、`build/config`、`build/plugins/html.ts` | 同名配置、`.env-config.ts`、`build/` | Vite 按模式读取，Zod 校验，支持主服务和附加服务代理、部署目录、构建时间与 Source Map |
 | `src/constants`、`src/utils/{agent,common,icon,service}.ts` | `src/constants/`、`src/utils/` | 保留常量、正则、选项、浏览器判断和服务地址转换，图标绑定由本地资源和 Lucide 处理 |
-| `src/typings`、`src/locales/langs` | `src/typings/`、`src/locales/` | 复用 API、联合类型和中英文资源，保留旧语言包回退和占位符插值 |
+| `src/typings`、`src/locales/langs` | `src/typings/`、`src/locales/` | 复用 API、联合类型和中英文资源，支持中文回退和占位符插值 |
 | `src/service/api`、`src/service/request` | 同名目录、`src/typings/api/paths.d.ts` | 扩展 SDK 的路径类型，处理业务码、并发续期和单次重试 |
 | `src/store/modules/auth`、`src/hooks/business` | 同名目录 | 登录、恢复用户、按按钮码鉴权、切换账号与登出、验证码倒计时 |
 | `src/router/elegant/routes.ts`、`src/router/routes`、`src/router/guard` | `src/router/routes/{builtin,index}.ts`、`src/router/guard/route.ts`、`src/router.tsx` | 保留 6 条内置定义，按本地页面注册表绑定 React 页面，保护访问及登录回跳 |
@@ -22,7 +22,7 @@
 
 ## 连接项目
 
-- 默认 `VITE_AUTH_ROUTE_MODE=static`。新环境保留 SDK 的首页预览权限，只显示空白首页。旧版 v0.10.4 留下的 49 条配置含首页，示例配置没有页面绑定时不会显示。`/home` 是 `/` 的别名，访问被拒绝时跳转 `/forbidden`。
+- 默认 `VITE_AUTH_ROUTE_MODE=static`。新环境保留 SDK 的首页预览权限，只显示空白首页。业务路由只保留首页，入口为 `src/features/home/page.tsx`。`/home` 是 `/` 的别名，访问被拒绝时跳转 `/forbidden`。
 - `pnpm gen-route reports_detail` 生成 `src/features/reports/detail/page.tsx` 和 `src/router/modules/reports_detail.ts`。在路由元信息中配置 `roles`、`constant`、`hideInMenu`、`keepAlive`、`multiTab` 或 `fixedIndexInTab`。`VITE_STATIC_SUPER_ROLE` 默认值为 `R_SUPER`，只在静态模式跳过角色筛选。按钮权限来自用户的 `buttons`。
 - 在应用已有登录入口调用 `useAuth().login(userName, password)`。登录依次请求 `POST /auth/login` 和 `GET /auth/getUserInfo`，续期请求 `POST /auth/refreshToken`。响应外层为 `{ code, msg, data }`，登录结果含 `token` 和 `refreshToken`，用户信息含 `userId`、`userName`、`roles` 和 `buttons`。短信服务由调用方传给 `useCaptcha(send)`。
 - 切换到 `dynamic` 后通过 `GET /route/getConstantRoutes` 加载公共路由，登录后另取 `GET /route/getUserRoutes`。后者返回 `{ home, routes }`，home 为路由名。后端的组件字符串不会被执行。另提供 `fetchIsRouteExist` 和 `fetchCustomBackendError`，按需调用。后端仍须对业务请求独立鉴权。
