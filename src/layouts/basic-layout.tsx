@@ -7,10 +7,15 @@ import { ThemeConfig, ThemeLayout } from '@/components/theme-config'
 import { Loading } from '@/components/loading'
 import { LayoutContent } from './content'
 import { useTabs } from '@/store/modules/tab'
-import { useAccount } from '@/store/modules/auth/shared'
+import { useAccount, logout } from '@/store/modules/auth/shared'
+import { useAuthStore } from '@/sdk'
+import { useRouterPush } from '@/hooks/common/router'
 
 export function BasicLayout() {
-  const userName = useAccount((state) => state.userInfo?.userName ?? 'Super')
+  const preview = useAuthStore((state) => !state.token && state.hasPermission('order:read'))
+  const userName =
+    useAccount((state) => state.userInfo?.userName) ?? (preview ? 'Super' : undefined)
+  const { toLogin } = useRouterPush()
   const locale = useLayout((state) => state.locale)
   const { tabs, pages: tabPages, active, activeMenu } = useTabs()
   const [versions, setVersions] = useState<Record<string, number>>({})
@@ -33,6 +38,8 @@ export function BasicLayout() {
         setVersions((previous) => ({ ...previous, [id]: (previous[id] ?? 0) + 1 }))
       }
       userName={userName}
+      onLogin={() => void toLogin()}
+      onLogout={logout}
       themeConfig={<ThemeConfig userName={userName} />}
       onNavigate={(id) => {
         const href = tabs.find((t) => t.id === id)?.fullPath ?? id

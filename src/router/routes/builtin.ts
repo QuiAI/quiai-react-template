@@ -8,6 +8,7 @@ export const builtinRoutes: AuthRoute.Route[] = [
       i18nKey: 'route.403',
       constant: true,
       hideInMenu: true,
+      singleLayout: 'blank',
     },
   },
   {
@@ -18,6 +19,7 @@ export const builtinRoutes: AuthRoute.Route[] = [
       i18nKey: 'route.404',
       constant: true,
       hideInMenu: true,
+      singleLayout: 'blank',
     },
   },
   {
@@ -28,6 +30,7 @@ export const builtinRoutes: AuthRoute.Route[] = [
       i18nKey: 'route.500',
       constant: true,
       hideInMenu: true,
+      singleLayout: 'blank',
     },
   },
   {
@@ -48,6 +51,7 @@ export const builtinRoutes: AuthRoute.Route[] = [
       i18nKey: 'route.iframe-page',
       constant: true,
       hideInMenu: true,
+      multiTab: true,
       keepAlive: true,
     },
   },
@@ -59,6 +63,12 @@ export const builtinRoutes: AuthRoute.Route[] = [
       i18nKey: 'route.login',
       constant: true,
       hideInMenu: true,
+      singleLayout: 'blank',
     },
+  },
+  {
+    name: 'constant-page',
+    path: '/constant-page',
+    meta: { title: '固定页面', constant: true, hideInMenu: true, singleLayout: 'blank' },
   },
 ]

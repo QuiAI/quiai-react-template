@@ -16,5 +16,5 @@ export async function requireAccess(name: string, href: string) {
       throw redirect({ to: resolvePathParams(login.path, { module: 'pwd-login' }), replace: true })
     }
   }
-  throw redirect({ to: '/forbidden', replace: true })
+  throw redirect({ to: '/403', replace: true })
 }

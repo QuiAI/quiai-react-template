@@ -36,5 +36,7 @@ declare namespace StorageType {
     }
     /** The last login user id */
     lastLoginUserId: string
+    /** Remembered login name, never the password. */
+    loginUserName: string
   }
 }

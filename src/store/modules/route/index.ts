@@ -6,7 +6,7 @@ import { builtinRoutes } from '@/router/routes/builtin'
 import { fetchGetConstantRoutes, fetchGetUserRoutes } from '@/service/api'
 import { flatten } from '@/layouts/route-meta'
 import { initUserInfo } from '../auth'
-import { generation, getToken, useAccount } from '../auth/shared'
+import { generation, getToken, logout, useAccount } from '../auth/shared'
 import { sortRoutes } from '@/utils/router/module'
 import { createStaticRoutes, filterAuthRoutesByRoles, filterRoutesByDev } from './shared'
 import { localStg } from '@/utils/storage'
@@ -53,17 +53,32 @@ function fromBackend(items: Api.Route.MenuRoute[]): AuthRoute.Route[] {
 }
 
 async function loadAccess() {
+  const current = generation()
   const token = getToken()
   const info = useAccount.getState().userInfo
   const user =
-    info ?? (token && (dynamic || localStg.get('refreshToken')) ? await initUserInfo() : null)
+    info ??
+    (token && (dynamic || localStg.get('refreshToken'))
+      ? await initUserInfo().catch((error: unknown) => {
+          if (current === generation()) logout()
+          throw error
+        })
+      : null)
   const roles = user?.roles ?? []
   if (dynamic) {
-    const [fixed, account] = await Promise.all([
-      fetchGetConstantRoutes(),
-      token ? fetchGetUserRoutes() : null,
-    ])
-    const constants = fromBackend(fixed).filter((route) => route.meta.constant)
+    // Soybean 2.3.1 falls back to local constant routes when the public route API fails.
+    const constants = await fetchGetConstantRoutes()
+      .then((fixed) => fromBackend(fixed).filter((route) => route.meta.constant))
+      .catch((error: unknown) => {
+        telemetry.captureError(error, { operation: 'initConstantRoutes' })
+        return constantRoutes
+      })
+    const account = token
+      ? await fetchGetUserRoutes().catch((error: unknown) => {
+          if (current === generation()) logout()
+          throw error
+        })
+      : null
     return resolveAccess(
       [...constants, ...filterAuthRoutesByRoles(fromBackend(account?.routes ?? []), roles)],
       account?.home ?? import.meta.env.VITE_ROUTE_HOME,

@@ -36,7 +36,7 @@ const unsubscribe = useAccount.subscribe((next, previous) => {
   }
   if (
     next.userInfo &&
-    (router.state.location.pathname === '/forbidden' ||
+    (router.state.location.pathname === '/403' ||
       router.state.location.pathname.startsWith('/login/'))
   )
     void redirectFromLogin(router)

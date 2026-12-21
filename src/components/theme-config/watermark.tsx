@@ -24,9 +24,12 @@ export function Watermark({
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     if (!options.enableTime) return
-    setNow(new Date())
+    const initial = window.requestAnimationFrame(() => setNow(new Date()))
     const timer = window.setInterval(() => setNow(new Date()), 1000)
-    return () => window.clearInterval(timer)
+    return () => {
+      window.cancelAnimationFrame(initial)
+      window.clearInterval(timer)
+    }
   }, [options.enableTime])
   const text =
     options.enableUserName && userName

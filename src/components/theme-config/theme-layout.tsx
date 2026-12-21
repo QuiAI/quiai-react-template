@@ -11,6 +11,9 @@ interface ThemeLayoutProps {
   title: string
   groupLabel?: string
   userName?: string
+  onLogin?: () => void
+  onLogout?: () => void
+  onUserCenter?: () => void
   themeConfig: ReactNode
   pages: readonly ThemePage[]
   active: string
@@ -26,6 +29,9 @@ export function ThemeLayout({
   title,
   groupLabel,
   userName,
+  onLogin,
+  onLogout,
+  onUserCenter,
   themeConfig,
   pages,
   active,
@@ -65,7 +71,8 @@ export function ThemeLayout({
     const el = document.getElementById('__SCROLL_EL_ID__')
     if (el) {
       el.scrollTop = positions.current.get(activeTab) ?? 0
-      setBackTop(el.scrollTop > 180)
+      const frame = requestAnimationFrame(() => setBackTop(el.scrollTop > 180))
+      return () => cancelAnimationFrame(frame)
     }
   }, [activeTab, version, s.layout.scrollMode])
   const tabs = tabPages
@@ -93,7 +100,15 @@ export function ThemeLayout({
           {s.header.breadcrumb.visible && !mobile && <Breadcrumbs {...nav} />}
         </div>
       )}
-      <HeaderTools pages={pages} go={go} mobile={mobile} userName={userName}>
+      <HeaderTools
+        pages={pages}
+        go={go}
+        mobile={mobile}
+        userName={userName}
+        onLogin={onLogin}
+        onLogout={onLogout}
+        onUserCenter={onUserCenter}
+      >
         {themeConfig}
       </HeaderTools>
     </div>

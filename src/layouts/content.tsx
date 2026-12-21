@@ -14,7 +14,11 @@ export function LayoutContent({
   versions: Record<string, number>
 }) {
   const routes = useRouteStore((s) => s.routes)
-  const cached = new Set(routes.filter((route) => route.meta.keepAlive).map((r) => r.name))
+  const cached = new Set(
+    routes
+      .filter((route) => route.meta.keepAlive && route.meta.singleLayout !== 'blank')
+      .map((r) => r.name),
+  )
   const key = (id: string) => id + '@' + (versions[id] ?? 0)
   return (
     <>
@@ -24,7 +28,7 @@ export function LayoutContent({
           const View = views[tab.routeKey]
           return View ? (
             <Activity key={key(tab.id)} mode={tab.id === active ? 'visible' : 'hidden'}>
-              <View />
+              <View fullPath={tab.fullPath} />
             </Activity>
           ) : null
         })}

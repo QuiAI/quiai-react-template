@@ -22,9 +22,8 @@ export function Loading({ text = '正在加载…', iconOnly = false, className 
   if (iconOnly) return spinner
 
   return (
-    <div
+    <output
       data-slot="loading"
-      role="status"
       className={cn(
         'flex flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground',
         className,
@@ -32,6 +31,6 @@ export function Loading({ text = '正在加载…', iconOnly = false, className 
     >
       {spinner}
       <span className="wrap-anywhere">{text}</span>
-    </div>
+    </output>
   )
 }

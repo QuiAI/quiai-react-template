@@ -36,9 +36,13 @@ export function initUserInfo() {
   return promise
 }
 
-export async function login(userName: string, password: string) {
+export function login(userName: string, password: string) {
+  return loginWith(() => fetchLogin(userName, password))
+}
+
+export async function loginWith(requestTokens: () => Promise<Api.Auth.LoginToken>) {
   const start = generation()
-  const tokens = await fetchLogin(userName, password)
+  const tokens = await requestTokens()
   if (start !== generation() || !tokens.token || !tokens.refreshToken)
     throw new Error('登录会话无效')
   useAuthStore.getState().setSession(tokens.token, [])

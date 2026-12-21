@@ -1,6 +1,6 @@
 # Soybean Admin 2.3.1 源码对照
 
-基线为 `soybeanjs/soybean-admin` 的 `v2.3.1` 标签，提交 `af8c2d7a8474920a502bfd9a4aa481fb98790b61`。在 Soybean 仓库执行 `git ls-tree -r --name-only v2.3.1 src build packages` 可复核。模板保留原有 React 19、TanStack Router、Zustand、OpenAPI SDK 和 registry 安装方式。
+主题和通用 TS 能力以 `soybeanjs/soybean-admin` 的 `v2.3.1` 标签（`af8c2d7a8474920a502bfd9a4aa481fb98790b61`）为基线，干净模板的功能边界参考历史 `thin` 分支（0.9.7，`5a85f937a74d67fe69e1a02f6684ecab729b18f8`）。模板保留 React 19、TanStack Router、Zustand、OpenAPI SDK 和 registry 安装方式。
 
 ## 文件与运行入口
 
@@ -11,7 +11,7 @@
 | `src/typings`、`src/locales/langs` | `src/typings/`、`src/locales/` | 复用 API、联合类型和中英文资源，支持中文回退和占位符插值 |
 | `src/service/api`、`src/service/request` | 同名目录、`src/typings/api/paths.d.ts` | 扩展 SDK 的路径类型，处理业务码、并发续期和单次重试 |
 | `src/store/modules/auth`、`src/hooks/business` | 同名目录 | 登录、恢复用户、按按钮码鉴权、切换账号与登出、验证码倒计时 |
-| `src/router/elegant/routes.ts`、`src/router/routes`、`src/router/guard` | `src/router/routes/{builtin,index}.ts`、`src/router/guard/route.ts`、`src/router.tsx` | 保留 6 条内置定义，按本地页面注册表绑定 React 页面，保护访问及登录回跳 |
+| `src/router/elegant/routes.ts`、`src/router/routes`、`src/router/guard` | `src/router/routes/{builtin,index}.ts`、`src/router/guard/route.ts`、`src/router.tsx` | 绑定首页、登录、异常、固定页面、外链内嵌页面和未匹配路由，保护访问及登录回跳 |
 | `src/store/modules/route` | 同名目录、`src/utils/router/` | 递归角色与开发环境过滤、排序、菜单路径和搜索，动态数据只匹配本地已注册的名称 |
 | `src/store/modules/tab` | 同名目录、`src/layouts/{content,basic-layout}.tsx` | 多开、固定顺序、改名和恢复、关闭和替换、滚动恢复、单页刷新。React Activity 保留已打开页面的组件状态 |
 | `src/store/modules/app`、`src/plugins/app.ts` | `src/main.tsx`、`src/layouts/`、`src/plugins/app.ts` | 标题、语言、响应式布局、刷新和生产版本检测 |
@@ -22,7 +22,7 @@
 
 ## 连接项目
 
-- 默认 `VITE_AUTH_ROUTE_MODE=static`。新环境保留 SDK 的首页预览权限，只显示空白首页。业务路由只保留首页，入口为 `src/features/home/page.tsx`。`/home` 是 `/` 的别名，访问被拒绝时跳转 `/forbidden`。
+- 默认 `VITE_AUTH_ROUTE_MODE=static`。新环境保留 SDK 的首页预览权限，只显示空白首页。业务路由只保留首页，入口为 `src/features/home/page.tsx`。`/home` 是 `/` 的别名，访问被拒绝时跳转 `/403`。
 - `pnpm gen-route reports_detail` 生成 `src/features/reports/detail/page.tsx` 和 `src/router/modules/reports_detail.ts`。在路由元信息中配置 `roles`、`constant`、`hideInMenu`、`keepAlive`、`multiTab` 或 `fixedIndexInTab`。`VITE_STATIC_SUPER_ROLE` 默认值为 `R_SUPER`，只在静态模式跳过角色筛选。按钮权限来自用户的 `buttons`。
 - 在应用已有登录入口调用 `useAuth().login(userName, password)`。登录依次请求 `POST /auth/login` 和 `GET /auth/getUserInfo`，续期请求 `POST /auth/refreshToken`。响应外层为 `{ code, msg, data }`，登录结果含 `token` 和 `refreshToken`，用户信息含 `userId`、`userName`、`roles` 和 `buttons`。短信服务由调用方传给 `useCaptcha(send)`。
 - 切换到 `dynamic` 后通过 `GET /route/getConstantRoutes` 加载公共路由，登录后另取 `GET /route/getUserRoutes`。后者返回 `{ home, routes }`，home 为路由名。后端的组件字符串不会被执行。另提供 `fetchIsRouteExist` 和 `fetchCustomBackendError`，按需调用。后端仍须对业务请求独立鉴权。
@@ -67,7 +67,20 @@ const { routerPushByKey } = useRouterPush()
 await routerPushByKey('_admin_reports_detail', { params: { id: 12 }, query: { item: 42 } })
 ```
 
-路由守卫只允许回跳至已授权的本地页面。如果项目后来提供了 `src/features/login/page.tsx`，可通过 `toLogin` 和 `toggleLoginModule` 切换登录模块。模板没有预装登录页面。
+路由守卫只允许回跳至已授权的本地页面。内置登录入口为 `/login/pwd-login`，可通过 `toLogin` 和 `toggleLoginModule` 切换登录模块。
+
+## thin 分支基础功能补充
+
+| thin 原版 | 模板对应页面或组件 |
+| --- | --- |
+| BasicLayout、BlankLayout | `src/layouts/basic-layout.tsx`、`src/layouts/blank-layout.tsx` |
+| GlobalHeader/UserAvatar | registry 的 `theme-config/user-avatar.tsx`，含头像、用户中心、退出及确认 |
+| 403、404、500、not-found | `/403`、`/404`、`/500` 和未知路径；复用 registry 的异常页及原版插图 |
+| constant-page | `/constant-page`，保留公共页面和回首页操作 |
+| 登录五种模块 | `/login/pwd-login`、`/login/code-login`、`/login/register`、`/login/reset-pwd`、`/login/bind-wechat` |
+| 2.3.1 iframe-page | `/iframe-page/:url`，HTTP(S) 内嵌及页签缓存 |
+
+密码登录接入已有 SDK 鉴权；验证码、注册、重置密码和微信绑定通过 `src/features/login/services.ts` 接入业务后端。原 thin 的模拟账号、演示多级菜单和固定页动画属于示例内容，按空白模板要求移除。
 
 ### 请求、缓存和颜色
 

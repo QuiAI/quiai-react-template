@@ -139,6 +139,7 @@ function MixedSidebar(props: NavProps) {
   const Collapse = collapsed ? ChevronsRight : ChevronsLeft
   return (
     <div
+      role="group"
       className="flex h-full"
       onMouseLeave={() => setOpen(false)}
       onKeyDown={(e) => {

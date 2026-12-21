@@ -1,15 +1,30 @@
 import HomePage from '@/features/home/page'
+import LoginPage from '@/features/login/page'
 import { lazy, type FunctionComponent } from 'react'
 import { allRoutes } from '@/layouts/route-meta'
 import { builtinRoutes } from './builtin'
+import {
+  ConstantPage,
+  ForbiddenPage,
+  IframePage,
+  NotFoundPage,
+  ServiceErrorPage,
+} from './builtin-views'
 
 // 服务端只能选择这里登记的页面。服务端字符串不能作为模块路径执行。
-export const views: Record<string, FunctionComponent> = {
+export const views: Record<string, FunctionComponent<{ fullPath?: string }>> = {
   home: HomePage,
+  login: LoginPage,
+  '403': ForbiddenPage,
+  '404': NotFoundPage,
+  '500': ServiceErrorPage,
+  'constant-page': ConstantPage,
+  'iframe-page': IframePage,
 }
-const pages = import.meta.glob<{ default: FunctionComponent }>([
+const pages = import.meta.glob<{ default: FunctionComponent<{ fullPath?: string }> }>([
   '/src/features/**/page.tsx',
   '!/src/features/home/page.tsx',
+  '!/src/features/login/page.tsx',
 ])
 for (const [path, load] of Object.entries(pages)) {
   const name = path.slice('/src/features/'.length, -'/page.tsx'.length).replaceAll('/', '_')

@@ -252,6 +252,7 @@ export function PageTabs({
               <ContextMenu.Root key={tab.id} modal={false}>
                 <ContextMenu.Trigger asChild>
                   <div
+                    role="group"
                     ref={current ? selected : undefined}
                     onMouseDown={(event) => {
                       if (event.button === 1 && closeTabByMiddleClick) event.preventDefault()

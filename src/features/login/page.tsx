@@ -1,0 +1,283 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useParams, useRouter } from '@tanstack/react-router'
+import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
+import { toast } from 'sonner'
+import { useAuth } from '@/hooks/business/auth'
+import { useCaptcha } from '@/hooks/business/captcha'
+import { useFormRules } from '@/hooks/common/form'
+import { useLoading } from '@/hooks/use-loading'
+import { useDarkMode, useLayout } from '@/layouts/preferences'
+import { switchScheme } from '@/layouts/theme-transition'
+import { $t } from '@/locales'
+import { loginModuleRecord } from '@/constants/app'
+import { Loading } from '@/components/loading'
+import { localStg } from '@/utils/storage'
+import { loginWith } from '@/store/modules/auth'
+import { loginServices } from './services'
+
+const inputClass =
+  'h-10 min-w-0 w-full rounded-md border bg-background px-3 outline-none focus:border-primary'
+const secondaryButton = 'h-10 rounded-md border px-3 text-sm hover:bg-accent disabled:opacity-50'
+const primaryButton =
+  'flex h-10 items-center justify-center gap-2 rounded-full bg-primary font-medium text-primary-foreground disabled:opacity-60'
+
+function PasswordInput({
+  name,
+  label,
+  current = false,
+}: {
+  name: string
+  label: string
+  current?: boolean
+}) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <div className="relative">
+      <input
+        name={name}
+        type={visible ? 'text' : 'password'}
+        autoComplete={current ? 'current-password' : 'new-password'}
+        aria-label={label}
+        placeholder={label}
+        required
+        className={inputClass + ' pr-10'}
+      />
+      <button
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        type="button"
+        className="absolute inset-y-0 right-0 px-3 text-muted-foreground"
+        onClick={() => setVisible(!visible)}
+      >
+        {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  )
+}
+
+function valueOf(data: FormData, name: string) {
+  const value = data.get(name)
+  return typeof value === 'string' ? value : ''
+}
+
+function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I18n.LangType }) {
+  const { login, loginLoading } = useAuth()
+  const router = useRouter()
+  const toggleLoginModule = (next: UnionKey.LoginModule) =>
+    router.navigate({
+      to: '/login/$module',
+      params: { module: next },
+      search: router.state.location.search,
+    })
+  const { formRules, createConfirmPwdRule } = useFormRules()
+  const { loading, run } = useLoading()
+  const [phone, setPhone] = useState('')
+  const [remember, setRemember] = useState(() => Boolean(localStg.get('loginUserName')))
+  const zh = lang === 'zh-CN'
+  const missing = () =>
+    new Error(zh ? '请先接入对应的认证服务' : 'Authentication service is not configured')
+  const captcha = useCaptcha(async (number) => {
+    if (!loginServices.sendCaptcha) throw missing()
+    await loginServices.sendCaptcha(number)
+  }, 60)
+  const passwordLogin = module === 'pwd-login'
+  const needsPassword = module === 'register' || module === 'reset-pwd'
+  const busy = loading || loginLoading
+  function report(error: unknown) {
+    if (error && typeof error === 'object' && 'issues' in error && Array.isArray(error.issues)) {
+      toast.error(error.issues[0]?.message ?? $t('common.error', lang))
+    } else toast.error(error instanceof Error ? error.message : $t('common.error', lang))
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const data = new FormData(event.currentTarget)
+    try {
+      if (passwordLogin) {
+        const userName = formRules.userName.parse(valueOf(data, 'userName').trim())
+        const password = formRules.pwd.parse(valueOf(data, 'password'))
+        await login(userName, password)
+        if (remember) localStg.set('loginUserName', userName)
+        else localStg.remove('loginUserName')
+        return
+      }
+      const input = {
+        phone: formRules.phone.parse(phone.trim()),
+        code: formRules.code.parse(valueOf(data, 'code')),
+      }
+      if (module === 'code-login') {
+        const codeLogin = loginServices.codeLogin
+        if (!codeLogin) throw missing()
+        await run(() => loginWith(() => codeLogin(input)))
+        return
+      }
+      if (module === 'bind-wechat') {
+        const bindWechat = loginServices.bindWechat
+        if (!bindWechat) throw missing()
+        await run(() => bindWechat(input))
+      } else {
+        const password = formRules.pwd.parse(valueOf(data, 'password'))
+        createConfirmPwdRule(password).parse(valueOf(data, 'confirmPassword'))
+        const request = module === 'register' ? loginServices.register : loginServices.resetPassword
+        if (!request) throw missing()
+        await run(() => request({ ...input, password }))
+      }
+      toast.success(zh ? '操作成功' : 'Success')
+      void toggleLoginModule('pwd-login')
+    } catch (error) {
+      report(error)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      {passwordLogin ? (
+        <>
+          <input
+            name="userName"
+            autoComplete="username"
+            defaultValue={localStg.get('loginUserName') ?? ''}
+            aria-label={$t('page.login.common.userNamePlaceholder', lang)}
+            placeholder={$t('page.login.common.userNamePlaceholder', lang)}
+            required
+            className={inputClass}
+          />
+          <PasswordInput
+            name="password"
+            label={$t('page.login.common.passwordPlaceholder', lang)}
+            current
+          />
+          <div className="flex items-center justify-between text-sm">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
+                className="accent-primary"
+              />
+              {$t('page.login.pwdLogin.rememberMe', lang)}
+            </label>
+            <button
+              type="button"
+              className="text-primary"
+              onClick={() => void toggleLoginModule('reset-pwd')}
+            >
+              {$t('page.login.pwdLogin.forgetPassword', lang)}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <input
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder={$t('page.login.common.phonePlaceholder', lang)}
+            aria-label={$t('page.login.common.phonePlaceholder', lang)}
+            required
+            className={inputClass}
+          />
+          <div className="flex gap-3">
+            <input
+              name="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder={$t('page.login.common.codePlaceholder', lang)}
+              aria-label={$t('page.login.common.codePlaceholder', lang)}
+              required
+              className={inputClass}
+            />
+            <button
+              type="button"
+              disabled={captcha.isCounting || captcha.loading}
+              className={secondaryButton + ' shrink-0'}
+              onClick={() => void captcha.getCaptcha(phone).catch(report)}
+            >
+              {captcha.loading ? <Loading iconOnly /> : captcha.label}
+            </button>
+          </div>
+          {needsPassword && (
+            <>
+              <PasswordInput
+                name="password"
+                label={$t('page.login.common.passwordPlaceholder', lang)}
+              />
+              <PasswordInput
+                name="confirmPassword"
+                label={$t('page.login.common.confirmPasswordPlaceholder', lang)}
+              />
+            </>
+          )}
+        </>
+      )}
+      <button type="submit" disabled={busy} className={primaryButton}>
+        {busy && <Loading iconOnly />}
+        {$t('common.confirm', lang)}
+      </button>
+      {passwordLogin ? (
+        <div className="flex gap-3">
+          <button
+            type="button"
+            className={secondaryButton + ' flex-1'}
+            onClick={() => void toggleLoginModule('code-login')}
+          >
+            {$t(loginModuleRecord['code-login'], lang)}
+          </button>
+          <button
+            type="button"
+            className={secondaryButton + ' flex-1'}
+            onClick={() => void toggleLoginModule('register')}
+          >
+            {$t(loginModuleRecord.register, lang)}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={secondaryButton}
+          onClick={() => void toggleLoginModule('pwd-login')}
+        >
+          {$t('page.login.common.back', lang)}
+        </button>
+      )}
+    </form>
+  )
+}
+
+export default function LoginPage() {
+  const locale = useLayout((state) => state.locale)
+  const dark = useDarkMode()
+  const lang = locale === 'zh' ? 'zh-CN' : 'en-US'
+  const title = locale === 'zh' ? import.meta.env.VITE_APP_TITLE : import.meta.env.VITE_APP_TITLE_EN
+  const params = useParams({ from: '/login/$module' })
+  const module = (
+    Object.hasOwn(loginModuleRecord, params.module) ? params.module : 'pwd-login'
+  ) as UnionKey.LoginModule
+
+  useEffect(() => {
+    document.title = $t('route.login', lang) + ' - ' + title
+    document.documentElement.lang = lang
+  }, [lang, title])
+
+  return (
+    <div className="relative grid min-h-dvh flex-1 place-items-center bg-muted p-4">
+      <button
+        type="button"
+        className="absolute top-6 left-6 rounded-md p-2 text-foreground hover:bg-accent"
+        aria-label={locale === 'zh' ? '切换主题' : 'Switch theme'}
+        onClick={(event) =>
+          switchScheme(dark ? 'light' : 'dark', { x: event.clientX, y: event.clientY })
+        }
+      >
+        {dark ? <Moon size={20} /> : <Sun size={20} />}
+      </button>
+      <section className="flex w-full max-w-sm flex-col gap-5 rounded-xl bg-card p-6 text-card-foreground shadow-sm">
+        <h1 className="text-center text-xl font-medium text-primary">{title}</h1>
+        <h2 className="text-base font-medium">{$t(loginModuleRecord[module], lang)}</h2>
+        <LoginForm key={module} module={module} lang={lang} />
+      </section>
+    </div>
+  )
+}
