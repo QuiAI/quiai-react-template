@@ -1,14 +1,18 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["src/main.tsx", "src/sdk/index.ts", "src/components/ui/**/*.{ts,tsx}"],
-  "project": ["src/**/*.{ts,tsx}"],
+  "entry": [
+    "scripts/**/*.{ts,mjs}",
+    "src/main.tsx",
+    "src/sdk/index.ts",
+    "src/components/ui/**/*.{ts,tsx}"
+  ],
+  "project": [".env-config.ts", "scripts/**/*.{ts,mjs}", "build/**/*.ts", "src/**/*.{ts,tsx}"],
   "ignore": ["src/mocks/**"],
   "ignoreDependencies": [
     "@hookform/resolvers",
     "@tanstack/react-table",
     "class-variance-authority",
     "date-fns",
-    "es-toolkit",
     "lucide-react",
     "react-hook-form",
     "tw-animate-css",

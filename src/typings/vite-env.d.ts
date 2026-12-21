@@ -1,0 +1,6 @@
+import type { TemplateEnv } from '../../.env-config'
+
+declare global {
+  interface ImportMetaEnv extends TemplateEnv {}
+  const BUILD_TIME: string
+}

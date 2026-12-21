@@ -1,0 +1,27 @@
+import { createElement, lazy, type FunctionComponent } from 'react'
+import { allRoutes } from '@/layouts/route-meta'
+import { builtinRoutes } from './builtin'
+
+// 服务端只能选择这里登记的页面。服务端字符串不能作为模块路径执行。
+export const views: Record<string, FunctionComponent> = {
+  home: () => createElement('div', { 'data-testid': 'template-home', className: 'flex-1' }),
+}
+const pages = import.meta.glob<{ default: FunctionComponent }>('/src/features/**/page.tsx')
+for (const [path, load] of Object.entries(pages)) {
+  const name = path.slice('/src/features/'.length, -'/page.tsx'.length).replaceAll('/', '_')
+  if (!Object.hasOwn(views, name)) views[name] = lazy(load)
+}
+export const registered = [
+  ...allRoutes,
+  ...builtinRoutes
+    .filter((route) => !allRoutes.some((r) => r.name === route.name))
+    .map((route) => {
+      if (route.name === 'login') return { ...route, path: '/login/$module' }
+      if (route.name === 'iframe-page') return { ...route, path: '/iframe-page/$url' }
+      return route
+    }),
+].filter((route) => Object.hasOwn(views, route.name) && !route.meta.href)
+export const HOME =
+  registered.find(
+    (route) => route.name === import.meta.env.VITE_ROUTE_HOME && !route.path.includes('/$'),
+  )?.path ?? '/'

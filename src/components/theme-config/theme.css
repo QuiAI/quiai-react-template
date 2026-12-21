@@ -1,0 +1,255 @@
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #333639;
+  --color-card: var(--color-background);
+  --color-card-foreground: var(--color-foreground);
+  --color-popover: var(--color-background);
+  --color-popover-foreground: var(--color-foreground);
+  --color-primary: var(--brand, #646cff);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--color-muted);
+  --color-secondary-foreground: var(--color-foreground);
+  --color-muted: #f6f9f8;
+  --color-muted-foreground: #767c82;
+  --color-accent: #f7f7fa;
+  --color-accent-foreground: var(--color-foreground);
+  --color-info: #646cff;
+  --color-success: #52c41a;
+  --color-warning: #faad14;
+  --color-destructive: #f5222d;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #efeff5;
+  --color-input: var(--color-border);
+  --color-ring: var(--color-primary);
+  --radius-md: 0.5rem;
+}
+
+:root {
+  color-scheme: light;
+  --primary: var(--color-primary);
+  --muted-foreground: var(--color-muted-foreground);
+  --border: var(--color-border);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-background: #18181c;
+  --color-foreground: rgb(255 255 255 / 82%);
+  --color-muted: #101014;
+  --color-accent: #2b3243;
+  --color-muted-foreground: #acb6ca;
+  --color-border: #31394b;
+  --color-primary: var(--brand, #646cff);
+  --color-primary-foreground: white;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+  body {
+    color: var(--color-foreground);
+    background: var(--color-background);
+    font-family:
+      v-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif,
+      'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button:enabled,
+  [role='menuitem'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+.soy-slot {
+  flex-shrink: 0;
+  transition:
+    padding 0.3s,
+    width 0.3s,
+    height 0.3s,
+    top 0.3s;
+}
+.soy-side,
+.soy-header,
+.soy-footer {
+  background: var(--color-card);
+  transition:
+    background 0.3s,
+    color 0.3s,
+    width 0.3s;
+}
+.soy-side {
+  box-shadow: var(--soy-side-shadow);
+  color: #1f2225;
+}
+.dark .soy-side {
+  color: var(--color-foreground);
+}
+.soy-header {
+  box-shadow: var(--soy-header-shadow);
+}
+:root:not(.dark) :is(.soy-side, .soy-header, .soy-footer)[data-inverted='true'] {
+  background: var(--soy-inverted);
+  color: rgb(255 255 255 / 82%);
+  --color-accent: rgb(255 255 255 / 12%);
+  --color-muted-foreground: #bbb;
+}
+.menu-row::before {
+  position: absolute;
+  inset: 0 8px;
+  border-radius: var(--radius);
+  content: '';
+  pointer-events: none;
+}
+.menu-row:hover::before {
+  background: rgb(128 128 128 / 9%);
+}
+.menu-row.menu-selected::before {
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+.menu-scroll {
+  scrollbar-width: none;
+}
+.menu-scroll:hover {
+  scrollbar-width: thin;
+}
+#__SCROLL_EL_ID__ {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+#__SCROLL_EL_ID__::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+#__SCROLL_EL_ID__::-webkit-scrollbar-thumb {
+  background: #e1e1e1;
+  border-radius: 4px;
+}
+.dark #__SCROLL_EL_ID__::-webkit-scrollbar-thumb {
+  background: #555;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='none'], [data-theme-transition]) [data-page-content] {
+    view-transition-name: soy-content;
+  }
+  ::view-transition-group(soy-content) {
+    animation-duration: 0.3s;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(soy-content) {
+    animation: soy-leave var(--duration, 0.3s) both;
+  }
+  ::view-transition-new(soy-content) {
+    animation: soy-enter var(--duration, 0.3s) var(--duration, 0.3s) both;
+  }
+  :root[data-motion='fade-slide'] {
+    --from: translateX(-30px);
+    --to: translateX(30px);
+  }
+  :root[data-motion='fade-bottom'] {
+    --from: translateY(-10%);
+    --to: translateY(10%);
+  }
+  :root[data-motion='fade-scale'] {
+    --from: scale(1.2);
+    --to: scale(0.8);
+    --duration: 0.28s;
+  }
+  :root[data-motion='zoom-fade'] {
+    --from: scale(0.92);
+    --to: scale(1.06);
+  }
+  :root[data-motion='zoom-out'] {
+    --from: scale(0);
+    --to: scale(0);
+    --duration: 0.15s;
+  }
+}
+:root[data-theme-transition='light']::view-transition-old(root) {
+  z-index: 2;
+}
+@keyframes soy-enter {
+  from {
+    opacity: 0;
+    transform: var(--from, none);
+  }
+}
+@keyframes soy-leave {
+  to {
+    opacity: 0;
+    transform: var(--to, none);
+  }
+}
+
+.soy-tool {
+  height: 36px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+.soy-tool:hover,
+.soy-tool[data-state='open'] {
+  background-color: color-mix(in srgb, currentColor 7%, transparent);
+}
+.soy-tool svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+.soy-segment {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.soy-segment[data-state='active'],
+.soy-segment[data-state='checked'] {
+  background: var(--color-card);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+}
+.dark .soy-segment:is([data-state='active'], [data-state='checked']) {
+  background: #47474d;
+}
+@media (width < 640px) {
+  .soy-tool {
+    width: 34px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .soy-drawer [role='tabpanel'] section > div > div {
+    animation: soy-setting 0.2s ease-out;
+  }
+}
+@keyframes soy-setting {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+/* The circular clip is the only transition during a scheme change. */
+:root[data-theme-transition] * {
+  transition: none !important;
+}

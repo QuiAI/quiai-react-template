@@ -1,0 +1,183 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { Dialog, DropdownMenu } from 'radix-ui'
+import {
+  CircleUserRound,
+  Languages,
+  Maximize,
+  Minimize,
+  Search,
+  Sun,
+  Moon,
+  X,
+  MonitorCog,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { useThemeConfig, useDarkMode } from './preferences'
+import { switchScheme } from './theme-transition'
+import type { ThemePage } from './navigation'
+
+interface ToolsProps {
+  pages: readonly ThemePage[]
+  go: (path: string) => void
+  mobile: boolean
+  children: ReactNode
+  userName?: string
+}
+export function HeaderTools({ pages, go, mobile, children, userName }: ToolsProps) {
+  const {
+    locale,
+    settings: { header, themeScheme },
+  } = useThemeConfig()
+  const dark = useDarkMode()
+  const [full, setFull] = useState(false)
+  const [search, setSearch] = useState(false)
+  const [q, setQ] = useState('')
+  const zh = locale === 'zh'
+  const text = zh ? '全局搜索' : 'Search'
+  const matches = pages.filter((item) => item.label.toLowerCase().includes(q.trim().toLowerCase()))
+  const screen = full ? (zh ? '退出全屏' : 'Exit fullscreen') : zh ? '全屏' : 'Fullscreen'
+  const Screen = full ? Minimize : Maximize
+  const Mode = themeScheme === 'auto' ? MonitorCog : dark ? Moon : Sun
+  useEffect(() => {
+    const sync = () => setFull(Boolean(document.fullscreenElement))
+    const key = (e: KeyboardEvent) => {
+      if (header.globalSearch.visible && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearch(true)
+      }
+    }
+    document.addEventListener('fullscreenchange', sync)
+    document.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('fullscreenchange', sync)
+      document.removeEventListener('keydown', key)
+    }
+  }, [header.globalSearch.visible])
+  function select(id: string) {
+    setSearch(false)
+    setQ('')
+    go(id)
+  }
+  async function fullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      toast.error(zh ? '无法切换全屏' : 'Fullscreen unavailable', {
+        position: 'top-center',
+        id: 'theme-config',
+        duration: 1700,
+      })
+    }
+  }
+  return (
+    <div className="ml-auto flex h-full shrink-0 items-center">
+      {header.globalSearch.visible && (
+        <Dialog.Root
+          open={search}
+          onOpenChange={(v) => {
+            setSearch(v)
+            setQ('')
+          }}
+        >
+          <Dialog.Trigger className="soy-tool" aria-label={text} title={text}>
+            <Search />
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-[9998] bg-black/30" />
+            <Dialog.Content
+              aria-describedby={undefined}
+              className="fixed top-[16vh] left-1/2 z-[9999] w-[540px] max-w-[92vw] -translate-x-1/2 rounded-lg bg-card p-4 shadow-xl"
+            >
+              <Dialog.Title className="sr-only">{text}</Dialog.Title>
+              <div className="flex items-center gap-3 border-b pb-3">
+                <Search size={18} />
+                <input
+                  aria-label={text}
+                  placeholder={text}
+                  className="min-w-0 flex-1 outline-none!"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && matches[0]) select(matches[0].id)
+                  }}
+                />
+                <Dialog.Close aria-label={zh ? '关闭' : 'Close'}>
+                  <X size={16} />
+                </Dialog.Close>
+              </div>
+              {matches.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => select(item.id)}
+                  className="mt-2 flex w-full items-center gap-2 rounded-md p-3 hover:bg-primary/10 hover:text-primary [&_svg]:size-4"
+                >
+                  {item.icon}
+                  {item.label}
+                </button>
+              ))}
+              {!matches.length && (
+                <p className="py-5 text-center text-muted-foreground">
+                  {zh ? '暂无搜索结果' : 'No results'}
+                </p>
+              )}
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      )}
+      {!mobile && (
+        <button aria-label={screen} title={screen} className="soy-tool" onClick={fullscreen}>
+          <Screen />
+        </button>
+      )}
+      {header.multilingual.visible && (
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger
+            className="soy-tool"
+            aria-label={zh ? '切换语言' : 'Language'}
+            title={zh ? '切换语言' : 'Language'}
+          >
+            <Languages />
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              className="z-[9900] rounded-md bg-card p-1 shadow-lg"
+              sideOffset={4}
+            >
+              {(['zh', 'en'] as const).map((id) => (
+                <DropdownMenu.Item
+                  key={id}
+                  className="cursor-pointer rounded px-4 py-2 outline-none aria-current:text-primary data-[highlighted]:bg-accent"
+                  aria-current={locale === id}
+                  onSelect={() => useThemeConfig.setState({ locale: id })}
+                >
+                  {id === 'zh' ? '简体中文' : 'English'}
+                </DropdownMenu.Item>
+              ))}
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+      )}
+      <button
+        className="soy-tool"
+        aria-label={zh ? '主题模式' : 'Theme mode'}
+        title={zh ? '切换主题' : 'Switch theme'}
+        onClick={(event) =>
+          switchScheme(
+            dark ? 'light' : 'dark',
+            event.detail ? { x: event.clientX, y: event.clientY } : undefined,
+          )
+        }
+      >
+        <Mode />
+      </button>
+      {children}
+      {userName && (
+        <span className="ml-2 flex items-center gap-2 px-1 text-base">
+          <CircleUserRound size={20} />
+          {!mobile && userName}
+        </span>
+      )}
+    </div>
+  )
+}
