@@ -9,7 +9,7 @@ import {
   PinOff,
 } from 'lucide-react'
 
-import logo from './icons/logo.svg'
+import logo from './icons/logo.png'
 import { cn } from '@/sdk/cn'
 import { useThemeConfig } from './preferences'
 import {
@@ -71,7 +71,7 @@ export function Brand({
       className="flex h-(--soy-header-height) shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap font-semibold tracking-tight text-foreground"
       style={{ width: top ? width : '100%' }}
     >
-      <img src={logo} alt="" className="size-8 shrink-0" />
+      <img src={logo} alt="" className="size-7 shrink-0 rounded-md object-cover" />
       {!small && <span className="text-base">{title}</span>}
     </button>
   )

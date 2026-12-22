@@ -1,7 +1,8 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
 import { useParams, useRouter } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Command, Eye, EyeOff, Moon, Sun } from 'lucide-react'
+import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
+import logo from '@/components/theme-config/icons/logo.png'
 import { toast } from 'sonner'
 import { useAuth } from '@/hooks/business/auth'
 import { useCaptcha } from '@/hooks/business/captcha'
@@ -410,9 +411,7 @@ export default function LoginPage() {
       </div>
       <div className="flex w-full max-w-sm flex-col gap-6">
         <div className="flex items-center gap-2 self-center font-medium text-foreground">
-          <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Command className="size-4" />
-          </div>
+          <img src={logo} alt={title} className="size-7 shrink-0 rounded-md object-cover" />
           <span>{title}</span>
         </div>
         <section className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xs">
