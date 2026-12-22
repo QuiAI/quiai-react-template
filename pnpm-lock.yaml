@@ -167,9 +167,6 @@ importers:
       oxlint-tailwindcss:
         specifier: 1.17.4
         version: 1.17.4
-      oxlint-tsgolint:
-        specifier: 7.1.2000
-        version: 7.1.2000
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -4783,6 +4780,7 @@ snapshots:
       '@oxlint-tsgolint/linux-x64': 7.1.2000
       '@oxlint-tsgolint/win32-arm64': 7.1.2000
       '@oxlint-tsgolint/win32-x64': 7.1.2000
+    optional: true
 
   oxlint@1.99.0(oxlint-tsgolint@7.1.2000):
     optionalDependencies:
