@@ -1,7 +1,7 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
 import { useParams, useRouter } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
+import { Command, Eye, EyeOff, Moon, Sun } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/hooks/business/auth'
 import { useCaptcha } from '@/hooks/business/captcha'
@@ -25,10 +25,12 @@ const inputClass =
   'h-9 min-w-0 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring'
 
 function PasswordInput({
+  id,
   name,
   label,
   current = false,
 }: {
+  id?: string
   name: string
   label: string
   current?: boolean
@@ -37,6 +39,7 @@ function PasswordInput({
   return (
     <div className="relative">
       <Input
+        id={id}
         name={name}
         type={visible ? 'text' : 'password'}
         autoComplete={current ? 'current-password' : 'new-password'}
@@ -48,10 +51,10 @@ function PasswordInput({
       <button
         aria-label={visible ? 'Hide password' : 'Show password'}
         type="button"
-        className="absolute inset-y-0 right-0 px-3 text-muted-foreground"
+        className="absolute inset-y-0 right-0 px-3 text-muted-foreground transition-colors hover:text-foreground"
         onClick={() => setVisible(!visible)}
       >
-        {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+        {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>
   )
@@ -153,116 +156,161 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-5">
       {passwordLogin ? (
         <>
-          <Input
-            name="userName"
-            autoComplete="username"
-            defaultValue={localStg.get('loginUserName') ?? ''}
-            aria-label={$t('page.login.common.userNamePlaceholder', lang)}
-            placeholder={$t('page.login.common.userNamePlaceholder', lang)}
-            required
-            className={inputClass}
-          />
-          <PasswordInput
-            name="password"
-            label={$t('page.login.common.passwordPlaceholder', lang)}
-            current
-          />
-          <div className="flex items-center justify-between text-sm">
-            <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
-              <Checkbox
-                aria-label={$t('page.login.pwdLogin.rememberMe', lang)}
-                checked={remember}
-                onCheckedChange={setRemember}
-              />
-              {$t('page.login.pwdLogin.rememberMe', lang)}
+          <div className="flex flex-col gap-2">
+            <label htmlFor="login-username" className="text-sm leading-none font-medium">
+              {zh ? '用户名' : 'Username'}
             </label>
-            <button
-              type="button"
-              className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-              onClick={() => void toggleLoginModule('reset-pwd')}
-            >
-              {$t('page.login.pwdLogin.forgetPassword', lang)}
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <Input
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            placeholder={$t('page.login.common.phonePlaceholder', lang)}
-            aria-label={$t('page.login.common.phonePlaceholder', lang)}
-            required
-            className={inputClass}
-          />
-          <div className="flex gap-3">
             <Input
-              name="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder={$t('page.login.common.codePlaceholder', lang)}
-              aria-label={$t('page.login.common.codePlaceholder', lang)}
+              id="login-username"
+              name="userName"
+              autoComplete="username"
+              defaultValue={localStg.get('loginUserName') ?? ''}
+              aria-label={$t('page.login.common.userNamePlaceholder', lang)}
+              placeholder={$t('page.login.common.userNamePlaceholder', lang)}
               required
               className={inputClass}
             />
-            <Button
-              type="button"
-              disabled={captcha.isCounting || captcha.loading}
-              variant="outline"
-              size="lg"
-              className="shrink-0"
-              onClick={() => void captcha.getCaptcha(phone).catch(report)}
-            >
-              {captcha.loading ? <Loading iconOnly /> : captcha.label}
-            </Button>
           </div>
-          {needsImage && (
-            <div className="flex gap-3">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="login-password" className="text-sm leading-none font-medium">
+                {zh ? '密码' : 'Password'}
+              </label>
+              <button
+                type="button"
+                className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                onClick={() => void toggleLoginModule('reset-pwd')}
+              >
+                {$t('page.login.pwdLogin.forgetPassword', lang)}
+              </button>
+            </div>
+            <PasswordInput
+              id="login-password"
+              name="password"
+              label={$t('page.login.common.passwordPlaceholder', lang)}
+              current
+            />
+          </div>
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+            <Checkbox
+              aria-label={$t('page.login.pwdLogin.rememberMe', lang)}
+              checked={remember}
+              onCheckedChange={setRemember}
+            />
+            {$t('page.login.pwdLogin.rememberMe', lang)}
+          </label>
+        </>
+      ) : (
+        <>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="login-phone" className="text-sm leading-none font-medium">
+              {zh ? '手机号' : 'Phone'}
+            </label>
+            <Input
+              id="login-phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              placeholder={$t('page.login.common.phonePlaceholder', lang)}
+              aria-label={$t('page.login.common.phonePlaceholder', lang)}
+              required
+              className={inputClass}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="login-code" className="text-sm leading-none font-medium">
+              {zh ? '验证码' : 'Verification Code'}
+            </label>
+            <div className="flex gap-2">
               <Input
-                name="imageCode"
-                aria-label={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
-                placeholder={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
+                id="login-code"
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder={$t('page.login.common.codePlaceholder', lang)}
+                aria-label={$t('page.login.common.codePlaceholder', lang)}
                 required
                 className={inputClass}
               />
               <Button
                 type="button"
-                aria-label={$t('common.refresh', lang)}
+                disabled={captcha.isCounting || captcha.loading}
                 variant="outline"
                 size="lg"
                 className="shrink-0"
-                onClick={() => void imageCaptcha.refetch()}
+                onClick={() => void captcha.getCaptcha(phone).catch(report)}
               >
-                {imageCaptcha.data ? (
-                  <img
-                    src={imageCaptcha.data.imageUrl}
-                    alt={$t('page.login.common.codePlaceholder', lang)}
-                    className="h-9"
-                  />
-                ) : imageCaptcha.isFetching ? (
-                  <Loading iconOnly />
-                ) : (
-                  $t('common.refresh', lang)
-                )}
+                {captcha.loading ? <Loading iconOnly /> : captcha.label}
               </Button>
+            </div>
+          </div>
+          {needsImage && (
+            <div className="flex flex-col gap-2">
+              <label htmlFor="login-image-code" className="text-sm leading-none font-medium">
+                {zh ? '图形验证码' : 'Captcha'}
+              </label>
+              <div className="flex gap-2">
+                <Input
+                  id="login-image-code"
+                  name="imageCode"
+                  aria-label={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
+                  placeholder={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
+                  required
+                  className={inputClass}
+                />
+                <Button
+                  type="button"
+                  aria-label={$t('common.refresh', lang)}
+                  variant="outline"
+                  size="lg"
+                  className="shrink-0"
+                  onClick={() => void imageCaptcha.refetch()}
+                >
+                  {imageCaptcha.data ? (
+                    <img
+                      src={imageCaptcha.data.imageUrl}
+                      alt={$t('page.login.common.codePlaceholder', lang)}
+                      className="h-9"
+                    />
+                  ) : imageCaptcha.isFetching ? (
+                    <Loading iconOnly />
+                  ) : (
+                    $t('common.refresh', lang)
+                  )}
+                </Button>
+              </div>
             </div>
           )}
           {needsPassword && (
             <>
-              <PasswordInput
-                name="password"
-                label={$t('page.login.common.passwordPlaceholder', lang)}
-              />
-              <PasswordInput
-                name="confirmPassword"
-                label={$t('page.login.common.confirmPasswordPlaceholder', lang)}
-              />
+              <div className="flex flex-col gap-2">
+                <label htmlFor="login-new-password" className="text-sm leading-none font-medium">
+                  {zh ? '新密码' : 'Password'}
+                </label>
+                <PasswordInput
+                  id="login-new-password"
+                  name="password"
+                  label={$t('page.login.common.passwordPlaceholder', lang)}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="login-confirm-password"
+                  className="text-sm leading-none font-medium"
+                >
+                  {zh ? '确认密码' : 'Confirm Password'}
+                </label>
+                <PasswordInput
+                  id="login-confirm-password"
+                  name="confirmPassword"
+                  label={$t('page.login.common.confirmPasswordPlaceholder', lang)}
+                />
+              </div>
             </>
           )}
         </>
@@ -330,24 +378,46 @@ export default function LoginPage() {
     document.documentElement.lang = lang
   }, [lang, title])
 
+  const zh = locale === 'zh'
+  const descriptions: Record<UnionKey.LoginModule, string> = {
+    'pwd-login': zh
+      ? '输入账号和密码登录工作台'
+      : 'Enter your credentials to access your workspace',
+    'code-login': zh ? '使用手机号和验证码快速登录' : 'Sign in quickly with your phone and code',
+    register: zh ? '创建一个新的工作台账号' : 'Create a new account to get started',
+    'reset-pwd': zh ? '验证手机号并设置新密码' : 'Verify your phone number to reset your password',
+    'bind-wechat': zh ? '验证手机号并完成绑定' : 'Verify your phone number to link WeChat',
+  }
+
   return (
-    <div className="relative grid min-h-dvh flex-1 place-items-center bg-muted/40 p-6">
-      <button
-        type="button"
-        className="absolute top-6 right-6 inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-xs transition-colors hover:bg-accent"
-        aria-label={locale === 'zh' ? '切换主题' : 'Switch theme'}
-        onClick={(event) =>
-          switchScheme(dark ? 'light' : 'dark', { x: event.clientX, y: event.clientY })
-        }
-      >
-        {dark ? <Moon className="size-4" /> : <Sun className="size-4" />}
-      </button>
-      <div className="flex w-full max-w-[380px] flex-col gap-6">
-        <div className="flex flex-col items-center gap-1.5 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
-          <p className="text-sm text-muted-foreground">{$t(loginModuleRecord[module], lang)}</p>
+    <div className="relative flex min-h-svh flex-1 flex-col items-center justify-center bg-muted/40 p-6 md:p-10">
+      <div className="absolute top-6 right-6">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={locale === 'zh' ? '切换主题' : 'Switch theme'}
+          onClick={(event) =>
+            switchScheme(dark ? 'light' : 'dark', { x: event.clientX, y: event.clientY })
+          }
+        >
+          {dark ? <Moon /> : <Sun />}
+        </Button>
+      </div>
+      <div className="flex w-full max-w-sm flex-col gap-6">
+        <div className="flex items-center gap-2 self-center font-medium text-foreground">
+          <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <Command className="size-4" />
+          </div>
+          <span>{title}</span>
         </div>
-        <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xs">
+        <section className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xs">
+          <div className="flex flex-col gap-1.5 text-center">
+            <h1 className="text-xl font-semibold tracking-tight">
+              {$t(loginModuleRecord[module], lang)}
+            </h1>
+            <p className="text-sm text-muted-foreground">{descriptions[module]}</p>
+          </div>
           <LoginForm key={module} module={module} lang={lang} />
         </section>
       </div>
