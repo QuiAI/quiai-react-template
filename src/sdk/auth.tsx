@@ -1,3 +1,4 @@
+import React from 'react'
 import type { ReactNode } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -17,6 +18,10 @@ function matches(
       ? codes.every((code) => granted.includes(code))
       : codes.some((code) => granted.includes(code)))
   )
+}
+
+function isAuthSnapshot(value: unknown): value is Partial<AuthState> {
+  return typeof value === 'object' && value !== null
 }
 
 interface AuthState {
@@ -57,7 +62,7 @@ export const useAuthStore = create<AuthState>()(
       name: 'quiteer-auth-session',
       version: 1,
       migrate: (persisted) => {
-        const previous = persisted as Partial<AuthState> | undefined
+        const previous = isAuthSnapshot(persisted) ? persisted : undefined
         return {
           token: previous?.token ?? null,
           permissions: previous?.token ? (previous.permissions ?? []) : [],
@@ -73,7 +78,7 @@ export const useAuthStore = create<AuthState>()(
         preview,
       }),
       merge: (persisted, current) => {
-        const saved = persisted as Partial<AuthState> | undefined
+        const saved = isAuthSnapshot(persisted) ? persisted : undefined
         return {
           ...current,
           ...saved,

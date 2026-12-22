@@ -18,6 +18,12 @@ const tree = [...routes, ...builtinRoutes.filter((r) => r.name !== 'home')]
 const { constantRoutes, authRoutes } = createStaticRoutes(tree)
 let pending: Promise<Access> | undefined
 
+function canBeHome(route: AuthRoute.Route) {
+  return (
+    !route.children?.length && !route.redirect && !route.meta.href && !route.path.includes('/$')
+  )
+}
+
 export function resolveAccess(
   allowed: AuthRoute.Route[],
   home: string,
@@ -52,8 +58,6 @@ export function resolveAccess(
   }
   const menuTree = resolveTree(sortRoutes(filterRoutesByDev(allowed, dev)))
   const permitted = flatten(menuTree).filter((route) => local.has(route.name))
-  const canBeHome = (route: AuthRoute.Route) =>
-    !route.children?.length && !route.redirect && !route.meta.href && !route.path.includes('/$')
   const first =
     permitted.find((route) => route.name === home && canBeHome(route)) ??
     permitted.find((route) => !route.meta.hideInMenu && !route.meta.hide && canBeHome(route))

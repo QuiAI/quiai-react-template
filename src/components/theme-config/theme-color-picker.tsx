@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from 'react'
+import React, { useState, type PointerEvent } from 'react'
 import { Popover, Slider } from 'radix-ui'
 import {
   type HSV,

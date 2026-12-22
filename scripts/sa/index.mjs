@@ -22,7 +22,10 @@ const commands = new Map([
 
 function updatePkg({ dryRun, config }) {
   const args = [...config.ncuCommandArgs, '--install', 'never', '--packageManager', 'pnpm']
-  if (dryRun) return console.log('npm-check-updates', ...args)
+  if (dryRun) {
+    console.log('npm-check-updates', ...args)
+    return
+  }
   const require = createRequire(import.meta.url)
   const cli = join(dirname(require.resolve('npm-check-updates')), 'cli.js')
   execFileSync(process.execPath, [cli, ...args], { stdio: 'inherit' })

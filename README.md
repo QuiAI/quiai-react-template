@@ -7,11 +7,11 @@ QuiAI Forge 配套的 React 19 后台管理起手模板，沿用 `qforge` 技术
 
 ## 开发与构建
 
-| 目标 | 启动开发服务 | 打包 | 模式配置 |
-| --- | --- | --- | --- |
-| 本地服务 | `pnpm dev:local` | `pnpm build:dev` | `.env.dev` |
-| 测试环境 | `pnpm dev` 或 `pnpm dev:test` | `pnpm build:test` | `.env.test` |
-| 生产环境 | `pnpm dev:prod` | `pnpm build` 或 `pnpm build:prod` | `.env.prod` |
+| 目标     | 启动开发服务                  | 打包                              | 模式配置    |
+| -------- | ----------------------------- | --------------------------------- | ----------- |
+| 本地服务 | `pnpm dev:local`              | `pnpm build:dev`                  | `.env.dev`  |
+| 测试环境 | `pnpm dev` 或 `pnpm dev:test` | `pnpm build:test`                 | `.env.test` |
+| 生产环境 | `pnpm dev:prod`               | `pnpm build` 或 `pnpm build:prod` | `.env.prod` |
 
 - `pnpm preview` 预览产物。`pnpm build:vercel` 使用生产配置和 Hash 路由。`pnpm verify` 依次执行类型、Lint、Knip、模板测试和生产构建。
 - 公共配置在 `.env`，字段校验在 `.env-config.ts`。本机覆盖值写入 `.env.test.local` 等文件。所有 `VITE_` 变量对浏览器可见，请勿放入密钥。

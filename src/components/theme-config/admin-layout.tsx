@@ -1,3 +1,4 @@
+import React from 'react'
 import type { CSSProperties, ReactNode, UIEventHandler } from 'react'
 import { cn } from '@/sdk/cn'
 import type { Preferences } from './preferences'
@@ -54,7 +55,7 @@ export function AdminLayout({
   const gap = visible && !mobile
   const headerGap = vertical && gap
   const footerGap = gap && (vertical || s.footer.right)
-  const style = {
+  const style: CSSProperties = {
     '--soy-header-height': s.header.height + 'px',
     '--soy-tab-height': s.tab.height + 'px',
     '--soy-footer-height': s.footer.height + 'px',
@@ -62,7 +63,7 @@ export function AdminLayout({
     '--soy-sider-collapsed-width': siderCollapsedWidth + 'px',
     '--soy-side': collapsed ? 'var(--soy-sider-collapsed-width)' : 'var(--soy-sider-width)',
     '--soy-sider-z-index': vertical || mobile ? 99 : 96,
-  } as CSSProperties
+  }
   const scroll = { id: '__SCROLL_EL_ID__', onScroll }
   return (
     <div
@@ -73,6 +74,7 @@ export function AdminLayout({
     >
       <div
         className={cn('flex h-full flex-col', wrapper && 'overflow-y-auto')}
+        data-scroll-container={wrapper ? s.layout.scrollMode : undefined}
         {...(wrapper ? scroll : {})}
       >
         <header
@@ -127,6 +129,7 @@ export function AdminLayout({
           />
         )}
         <main
+          data-scroll-container={!wrapper ? s.layout.scrollMode : undefined}
           {...(!wrapper ? scroll : {})}
           className={cn(
             'flex grow flex-col transition-[padding] duration-300',

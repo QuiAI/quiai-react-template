@@ -1,4 +1,3 @@
-import { defu } from 'defu'
 import { themeSettings } from './settings/theme'
 import standard from './settings/preset/default.json'
 import compact from './settings/preset/compact.json'
@@ -43,12 +42,26 @@ export const swatches = [
   '#10b981',
 ]
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+// Only merge keys in ThemeSetting. The name, version and description belong to the preset card.
+function fillDefaults<T extends object>(defaults: T, preset: unknown): T {
+  if (!isRecord(preset)) return defaults
+  const merged = { ...defaults }
+  for (const key in defaults) {
+    const fallback: unknown = Reflect.get(defaults, key)
+    const incoming: unknown = Reflect.get(preset, key)
+    if (isRecord(fallback) && isRecord(incoming)) {
+      Reflect.set(merged, key, fillDefaults(fallback, incoming))
+    } else if (incoming != null) {
+      Reflect.set(merged, key, incoming)
+    }
+  }
+  return merged
+}
+
 export function presetSettings(id: keyof typeof presets) {
-  const preset = presets[id]
-  const settings = Object.fromEntries(
-    Object.keys(themeSettings)
-      .filter((key) => key in preset)
-      .map((key) => [key, preset[key as keyof typeof preset]]),
-  )
-  return defu(settings, themeSettings) as typeof themeSettings
+  return fillDefaults(themeSettings, presets[id])
 }

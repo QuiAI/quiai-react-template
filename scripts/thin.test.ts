@@ -99,7 +99,7 @@ assert.equal(
 )
 assert.equal(
   resolveRouteTarget(
-    access.routes.find((item) => item.name === group.name)!,
+    access.routes.find((item) => item.name === group.name),
     access.routes,
   )?.name,
   leaf.name,
@@ -280,7 +280,11 @@ const savedFetch = globalThis.fetch
 try {
   globalThis.fetch = (input) =>
     new Promise((_, reject) => {
-      const signal = (input as Request).signal
+      if (!(input instanceof Request)) {
+        reject(new Error('Expected Request'))
+        return
+      }
+      const signal = input.signal
       signal.addEventListener('abort', () => reject(signal.reason), { once: true })
     })
   const timeoutClient = createApiClient<FixtureService>('https://example.test', {
@@ -302,11 +306,8 @@ assert.equal(
 )
 assert.equal(useAuthStore.getState().hasRole('R_EDITOR'), true)
 // SSR deliberately renders the initial unauthenticated snapshot; the browser uses the current session.
-assert.equal(
-  renderToStaticMarkup(createElement(Can, { code: 'reports:edit', children: 'allowed' })),
-  '',
-)
-assert.equal(renderToStaticMarkup(createElement(Can, { role: 'R_OTHER', children: 'hidden' })), '')
+assert.equal(renderToStaticMarkup(createElement(Can, { code: 'reports:edit' }, 'allowed')), '')
+assert.equal(renderToStaticMarkup(createElement(Can, { role: 'R_OTHER' }, 'hidden')), '')
 state.clearSession()
 assert.equal(useAuthStore.getState().preview, false)
 assert.ok(getLocalIconUrl('logo'))
@@ -330,7 +331,7 @@ function Probe() {
     useAppInfo().name,
     [loading, empty, network, reloadFlag, settingDrawerVisible].join('/'),
     icon,
-    createElement(ActionGuard, { permission: 'private', children: 'secret' }),
+    createElement(ActionGuard, { permission: 'private' }, 'secret'),
   )
 }
 appActions.openSettingDrawer()
@@ -344,10 +345,11 @@ appActions.reloadPage(500)
 assert.equal(useLayout.getState().refreshRequest, revision + 2)
 assert.equal(useLayout.getState().refreshDuration, 500)
 const rendered = renderToStaticMarkup(
-  createElement(RouterContextProvider, {
-    router,
-    children: createElement(Context.Provider, { value: 'shared', children: createElement(Probe) }),
-  }),
+  createElement(
+    RouterContextProvider,
+    { router },
+    createElement(Context.Provider, { value: 'shared' }, createElement(Probe)),
+  ),
 )
 assert.ok(rendered.includes('sharedquiai-react-templatefalse/true/true/true/false'))
 assert.ok(!rendered.includes('secret'))

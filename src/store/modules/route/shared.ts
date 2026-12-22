@@ -87,14 +87,18 @@ function filterRouteByDev(route: AuthRoute.Route): AuthRoute.Route[] {
   return [filterRoute]
 }
 
-export function createStaticRoutes(routes: AuthRoute.Route[]) {
-  const sorted = sortRoutes(filterRoutesByDev(routes))
-  const isConstant = (route: AuthRoute.Route) =>
+function isConstantRoute(route: AuthRoute.Route) {
+  return (
     route.meta.constant ||
     (route.meta.requiresAuth === false && !(route.meta.roles ?? route.meta.permissions)?.length)
+  )
+}
+
+export function createStaticRoutes(routes: AuthRoute.Route[]) {
+  const sorted = sortRoutes(filterRoutesByDev(routes))
   return {
-    constantRoutes: sorted.filter(isConstant),
-    authRoutes: sorted.filter((route) => !isConstant(route)),
+    constantRoutes: sorted.filter(isConstantRoute),
+    authRoutes: sorted.filter((route) => !isConstantRoute(route)),
   }
 }
 

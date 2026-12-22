@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, Fragment, type ReactNode } from 'react'
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  Fragment,
+  type ReactNode,
+} from 'react'
 import { ArrowUp, Minimize2, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useBasicLayout } from './use-basic-layout'
 import { AdminLayout } from './admin-layout'
@@ -54,7 +62,16 @@ export function ThemeLayout({
   children,
   footer = title,
 }: ThemeLayoutProps) {
-  const { settings: s, collapsed, toggle, paths, setPaths, pinMenu, refreshPage } = useThemeConfig()
+  const {
+    settings: s,
+    collapsed,
+    toggle,
+    paths,
+    setPaths,
+    pinMenu,
+    refreshPage,
+    scrollPositions,
+  } = useThemeConfig()
   const { isMobile: mobile, mode, siderVisible, headerProps } = useBasicLayout()
   const [full, setFull] = useState(false)
   const [backTop, setBackTop] = useState(false)
@@ -62,9 +79,13 @@ export function ThemeLayout({
   const [reloading, setReloading] = useState(false)
   const reloadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [selection, setSelection] = useState<{ active: string; root: string; second?: string }>()
-  const positions = useRef(new Map(Object.entries(useThemeConfig.getState().scrollPositions)))
+  const positions = useRef(new Map(Object.entries(scrollPositions)))
+  const restoredVersion = useRef(version)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const menu = groupLabel ? [{ id: '__theme_group__', label: groupLabel, children: pages }] : pages
+  const menu = useMemo(
+    () => (groupLabel ? [{ id: '__theme_group__', label: groupLabel, children: pages }] : pages),
+    [groupLabel, pages],
+  )
   const trail = menuPath(menu, active)
   const root =
     (selection?.active === active ? menu.find((item) => item.id === selection.root) : undefined) ??
@@ -83,7 +104,10 @@ export function ThemeLayout({
     onNavigate(path)
   }
   function selectRoot(item: ThemePage) {
-    if (!item.children?.length) return go(item.id)
+    if (!item.children?.length) {
+      go(item.id)
+      return
+    }
     setSelection({ active, root: item.id, second: item.children[0]?.id })
     if (s.sider.autoSelectFirstMenu || s.layout.mode === 'top-hybrid-header-first') {
       const leaf = menuLeaves(item.children)[0]
@@ -91,7 +115,10 @@ export function ThemeLayout({
     }
   }
   function selectSecond(item: ThemePage) {
-    if (!item.children?.length) return go(item.id)
+    if (!item.children?.length) {
+      go(item.id)
+      return
+    }
     if (root) setSelection({ active, root: root.id, second: item.id })
     if (s.sider.autoSelectFirstMenu) {
       const leaf = menuLeaves(item.children)[0]
@@ -110,49 +137,55 @@ export function ThemeLayout({
   }, [mobile, collapsed, toggle, full])
   useLayoutEffect(() => {
     const state = useThemeConfig.getState()
-    if (!(tabPages ?? menuLeaves(menu)).some((item) => item.id === activeTab)) return
+    if (!(tabPages ?? menuLeaves(menu)).some((item) => item.id === activeTab)) return undefined
     if (!state.paths.includes(activeTab)) setPaths([...state.paths, activeTab])
     if (state.tabLocations[activeTab] !== activeLocation)
       state.setTabLocation(activeTab, activeLocation)
-  }, [activeTab, activeLocation, tabPages, pages, groupLabel, setPaths])
+    return undefined
+  }, [activeTab, activeLocation, tabPages, menu, setPaths])
   useLayoutEffect(() => {
-    const el = document.getElementById('__SCROLL_EL_ID__')
-    if (el) {
-      const saved = positions.current.get(activeTab) ?? { left: 0, top: 0 }
-      function restore() {
-        let anchor: HTMLElement | null = null
-        if (activeHash) {
-          try {
-            const id = decodeURIComponent(activeHash.replace(/^#/, ''))
-            // Cached Activity tabs can contain identical element IDs. Only jump to the visible page.
-            anchor =
-              Array.from(el?.querySelectorAll<HTMLElement>('#' + CSS.escape(id)) ?? []).find(
-                (item) => item.getClientRects().length > 0,
-              ) ?? null
-          } catch {
-            /* Invalid hash. */
-          }
-          if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        } else el?.scrollTo(saved)
-        return (
-          Boolean(anchor) ||
-          (!activeHash &&
-            (el?.scrollHeight ?? 0) >= saved.top + (el?.clientHeight ?? 0) &&
-            (el?.scrollWidth ?? 0) >= saved.left + (el?.clientWidth ?? 0))
-        )
-      }
-      const completed = restore()
-      const frame = requestAnimationFrame(() => setBackTop(el.scrollTop > 180))
-      const observer = new MutationObserver(() => {
-        if (restore()) observer.disconnect()
-      })
-      if (!completed) observer.observe(el, { subtree: true, childList: true })
-      const timeout = window.setTimeout(() => observer.disconnect(), 1500)
-      return () => {
-        cancelAnimationFrame(frame)
-        observer.disconnect()
-        window.clearTimeout(timeout)
-      }
+    const el = document.querySelector<HTMLElement>(
+      `#__SCROLL_EL_ID__[data-scroll-container="${s.layout.scrollMode}"]`,
+    )
+    if (!el) return undefined
+    if (restoredVersion.current !== version) {
+      restoredVersion.current = version
+      positions.current.delete(activeTab)
+    }
+    const saved = positions.current.get(activeTab) ?? { left: 0, top: 0 }
+    function restore() {
+      let anchor: HTMLElement | null = null
+      if (activeHash) {
+        try {
+          const id = decodeURIComponent(activeHash.replace(/^#/, ''))
+          // Cached Activity tabs can contain identical element IDs. Only jump to the visible page.
+          anchor =
+            Array.from(el?.querySelectorAll<HTMLElement>('#' + CSS.escape(id)) ?? []).find(
+              (item) => item.getClientRects().length > 0,
+            ) ?? null
+        } catch {
+          /* Invalid hash. */
+        }
+        if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else el?.scrollTo(saved)
+      return (
+        Boolean(anchor) ||
+        (!activeHash &&
+          (el?.scrollHeight ?? 0) >= saved.top + (el?.clientHeight ?? 0) &&
+          (el?.scrollWidth ?? 0) >= saved.left + (el?.clientWidth ?? 0))
+      )
+    }
+    const completed = restore()
+    const frame = requestAnimationFrame(() => setBackTop(el.scrollTop > 180))
+    const observer = new MutationObserver(() => {
+      if (restore()) observer.disconnect()
+    })
+    if (!completed) observer.observe(el, { subtree: true, childList: true })
+    const timeout = window.setTimeout(() => observer.disconnect(), 1500)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.clearTimeout(timeout)
     }
   }, [activeTab, activeHash, version, s.layout.scrollMode])
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { AlertDialog } from 'radix-ui'
 import { useLayout } from '@/layouts/preferences'
 import { $t } from '@/locales'

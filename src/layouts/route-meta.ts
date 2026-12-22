@@ -30,16 +30,16 @@ export function transformRoutePathToRouteName(path: string) {
 }
 
 // 路由表保存 TanStack 的 /$id，页签和回跳保存访问时的实际路径。
-export function routeFor(href: string, available = definitions) {
+export function routeFor(href: string, available = definitions): AuthRoute.Route | undefined {
   const path = href.split(/[?#]/)[0]!
-  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return undefined
   const direct = available.find(
     (route) => normalizeRoutePath(route) === path && !normalizeRoutePath(route).includes('/$'),
   )
   if (direct) return direct
   const parts = path.split('/')
   if (parts.some((segment) => segment === '.' || segment === '..' || segment.startsWith('$')))
-    return
+    return undefined
   const route = available.find((item) => {
     const normalized = normalizeRoutePath(item)
     if (!normalized.includes('/$')) return false
@@ -51,7 +51,7 @@ export function routeFor(href: string, available = definitions) {
       )
     )
   })
-  if (!route) return
+  if (!route) return undefined
   for (const match of (route.meta.dynamicPath ?? '').matchAll(/:([A-Za-z_]\w*)\(([^/]*)\)/g)) {
     const index = normalizeRoutePath(route)
       .split('/')
@@ -61,9 +61,9 @@ export function routeFor(href: string, available = definitions) {
         index >= 0 &&
         !new RegExp('^(?:' + match[2] + ')$').test(decodeURIComponent(parts[index]!))
       )
-        return
+        return undefined
     } catch {
-      return
+      return undefined
     }
   }
   return { ...route, path }
@@ -73,13 +73,13 @@ export function routeFor(href: string, available = definitions) {
 export function resolveRouteTarget(route: AuthRoute.Route, allowed: readonly AuthRoute.Route[]) {
   const byName = new Map(allowed.map((item) => [item.name, item]))
   function walk(current: AuthRoute.Route, seen: Set<string>): AuthRoute.Route | undefined {
-    if (seen.has(current.name)) return
+    if (seen.has(current.name)) return undefined
     const visited = new Set(seen).add(current.name)
     if (current.redirect) {
       const target = allowed.find(
         (item) => item.name === current.redirect || item.path === current.redirect,
       )
-      return target && walk(target, visited)
+      return target ? walk(target, visited) : undefined
     }
     if (current.children?.length && current.component !== 'self') {
       for (const child of current.children) {
@@ -88,7 +88,7 @@ export function resolveRouteTarget(route: AuthRoute.Route, allowed: readonly Aut
         if (target && byName.has(target.name) && !target.path.includes('/$') && !target.meta.href)
           return target
       }
-      return
+      return undefined
     }
     return byName.get(current.name)
   }

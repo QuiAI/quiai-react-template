@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react'
+import React, { Suspense, useEffect } from 'react'
 import { Outlet, useLocation } from '@tanstack/react-router'
 import { Loading } from '@/components/loading'
 import { useApplyTheme } from './theme-transition'

@@ -18,11 +18,17 @@ import { $t } from '@/locales'
  *
  * @param record
  */
-export function transformRecordToOption<T extends Record<string, string>>(record: T) {
-  return Object.entries(record).map(([value, label]) => ({
-    value,
-    label,
-  })) as CommonType.Option<keyof T, T[keyof T]>[]
+export function transformRecordToOption<T extends Record<string, string>>(
+  record: T,
+): CommonType.Option<keyof T, T[keyof T]>[] {
+  const options: CommonType.Option<keyof T, T[keyof T]>[] = []
+  for (const key in record) {
+    if (Object.hasOwn(record, key)) {
+      const label: T[keyof T] = record[key]
+      options.push({ value: key, label })
+    }
+  }
+  return options
 }
 
 /**

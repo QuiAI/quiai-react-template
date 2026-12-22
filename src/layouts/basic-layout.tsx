@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, Suspense } from 'react'
+import React, { useCallback, useEffect, useRef, useState, Suspense } from 'react'
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { usePages } from './routes'
 import { useLayout } from './preferences'

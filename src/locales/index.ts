@@ -4,10 +4,10 @@ import enUS from './langs/en-us.json'
 const current: Record<App.I18n.LangType, App.I18n.Schema> = { 'zh-CN': zhCN, 'en-US': enUS }
 
 function lookup(source: unknown, key: string) {
-  let value = source
+  let value: unknown = source
   for (const part of key.split('.')) {
     if (!value || typeof value !== 'object' || !Object.hasOwn(value, part)) return undefined
-    value = (value as Record<string, unknown>)[part]
+    value = Reflect.get(value, part)
   }
   return typeof value === 'string' ? value : undefined
 }

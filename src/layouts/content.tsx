@@ -1,4 +1,4 @@
-import { Activity, Fragment } from 'react'
+import React, { Activity, Fragment } from 'react'
 import { Outlet } from '@tanstack/react-router'
 import { views } from '@/router/routes'
 import { useRouteStore } from '@/store/modules/route'

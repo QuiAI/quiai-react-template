@@ -42,6 +42,7 @@ export function iconifyPlugin(): Plugin {
     },
     resolveId(id) {
       if (id.startsWith(virtualId + '/')) return '\0' + id
+      return undefined
     },
     load(id) {
       if (id === entry) {
@@ -55,6 +56,7 @@ export function iconifyPlugin(): Plugin {
         const bucket = buckets.get(id.slice(virtualId.length + 2))
         if (bucket) return 'export default ' + JSON.stringify(bucket)
       }
+      return undefined
     },
   }
 }

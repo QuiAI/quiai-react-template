@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import React, { useEffect, useState, type FormEvent } from 'react'
 import { useParams, useRouter } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
@@ -307,15 +307,17 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
   )
 }
 
+function isLoginModule(value: string): value is UnionKey.LoginModule {
+  return Object.hasOwn(loginModuleRecord, value)
+}
+
 export default function LoginPage() {
   const locale = useLayout((state) => state.locale)
   const dark = useDarkMode()
   const lang = locale === 'zh' ? 'zh-CN' : 'en-US'
   const title = locale === 'zh' ? import.meta.env.VITE_APP_TITLE : import.meta.env.VITE_APP_TITLE_EN
   const params = useParams({ from: '/login/$module' })
-  const module = (
-    Object.hasOwn(loginModuleRecord, params.module) ? params.module : 'pwd-login'
-  ) as UnionKey.LoginModule
+  const module = isLoginModule(params.module) ? params.module : 'pwd-login'
 
   useEffect(() => {
     document.title = $t('route.login', lang) + ' - ' + title

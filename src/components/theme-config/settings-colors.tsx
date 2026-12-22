@@ -1,3 +1,4 @@
+import React from 'react'
 import { Checkbox, RadioGroup } from 'radix-ui'
 import { Check } from 'lucide-react'
 import sunny from './icons/sunny.svg'
@@ -85,34 +86,38 @@ export function Appearance() {
           }
           onChange={(recommendColor) => update({ recommendColor })}
         />
-        {(Object.keys(colors) as (keyof typeof colors)[]).map((key) => (
-          <div key={key} className="flex items-center justify-between gap-1">
-            <span className="flex flex-wrap items-center gap-2">
-              {a.themeColor[key]}
-              {key === 'info' && (
-                <label className="flex cursor-pointer items-center gap-2">
-                  <Checkbox.Root
-                    aria-label={a.themeColor.followPrimary}
-                    checked={s.isInfoFollowPrimary}
-                    onCheckedChange={(checked) => update({ isInfoFollowPrimary: checked === true })}
-                    className="grid size-4 place-items-center rounded-[2px] border data-[state=checked]:border-primary data-[state=checked]:bg-primary"
-                  >
-                    <Checkbox.Indicator>
-                      <Check className="size-3.5 text-white" strokeWidth={3} />
-                    </Checkbox.Indicator>
-                  </Checkbox.Root>
-                  {a.themeColor.followPrimary}
-                </label>
-              )}
-            </span>
-            <ThemeColorPicker
-              value={colors[key]}
-              label={a.themeColor[key]}
-              disabled={key === 'info' && s.isInfoFollowPrimary}
-              onChange={(color) => setColor(key, color)}
-            />
-          </div>
-        ))}
+        {Object.keys(colors)
+          .filter((key): key is keyof typeof colors => key in colors)
+          .map((key) => (
+            <div key={key} className="flex items-center justify-between gap-1">
+              <span className="flex flex-wrap items-center gap-2">
+                {a.themeColor[key]}
+                {key === 'info' && (
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <Checkbox.Root
+                      aria-label={a.themeColor.followPrimary}
+                      checked={s.isInfoFollowPrimary}
+                      onCheckedChange={(checked) =>
+                        update({ isInfoFollowPrimary: checked === true })
+                      }
+                      className="grid size-4 place-items-center rounded-[2px] border data-[state=checked]:border-primary data-[state=checked]:bg-primary"
+                    >
+                      <Checkbox.Indicator>
+                        <Check className="size-3.5 text-white" strokeWidth={3} />
+                      </Checkbox.Indicator>
+                    </Checkbox.Root>
+                    {a.themeColor.followPrimary}
+                  </label>
+                )}
+              </span>
+              <ThemeColorPicker
+                value={colors[key]}
+                label={a.themeColor[key]}
+                disabled={key === 'info' && s.isInfoFollowPrimary}
+                onChange={(color) => setColor(key, color)}
+              />
+            </div>
+          ))}
       </Section>
       <Section title={a.themeRadius.title}>
         <Size

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import React, { useState, type ReactNode } from 'react'
 import { RadioGroup, Select, Switch, Tooltip } from 'radix-ui'
 import { ChevronDown, Minus, Plus, CircleHelp } from 'lucide-react'
 import { cn } from '@/sdk/cn'
@@ -147,7 +147,13 @@ export function Choice<T extends string>({
         {label}
         {tip && <Hint text={tip} />}
       </span>
-      <Select.Root value={value} onValueChange={(next) => change(next as T)}>
+      <Select.Root
+        value={value}
+        onValueChange={(next) => {
+          const option = options.find((item) => item.value === next)
+          if (option) change(option.value)
+        }}
+      >
         <Select.Trigger
           style={{ width: wide ? 210 : 120, maxWidth: '64%' }}
           aria-label={label}
@@ -187,6 +193,7 @@ export function LayoutCards() {
     update,
   } = useThemeConfig()
   const mobile = useMediaQuery('(width < 640px)')
+  const details: Record<string, string> = { ...t }
   return (
     <RadioGroup.Root
       aria-label={t.title}
@@ -261,7 +268,7 @@ export function LayoutCards() {
                 side="bottom"
                 className="z-[10010] max-w-72 rounded bg-zinc-800 px-3 py-2 text-sm text-white"
               >
-                {t[(mode + '_detail') as keyof typeof t]}
+                {details[`${mode}_detail`]}
               </Tooltip.Content>
             </Tooltip.Portal>
           </Tooltip.Root>

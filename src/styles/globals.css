@@ -1,2 +1,11 @@
 @import 'tailwindcss';
 @import '../components/theme-config/theme.css';
+
+/* Base UI portal stacking isolation & iOS Safari backdrop fix */
+body {
+  position: relative;
+}
+
+#root {
+  isolation: isolate;
+}

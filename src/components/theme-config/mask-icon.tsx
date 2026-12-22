@@ -1,3 +1,4 @@
+import React from 'react'
 export function maskIcon(url: string) {
   return function ThemeIcon({ className }: { className?: string }) {
     return (

@@ -103,5 +103,5 @@ export function createServiceClient<Paths extends object = paths>(
   return createApiClient<Paths>(baseURL, options)
 }
 
-export const fetchClient = createApiClient<paths>(import.meta.env.VITE_API_BASE ?? '')
+export const fetchClient = createApiClient(import.meta.env.VITE_API_BASE ?? '')
 export const $api = createClient(fetchClient)

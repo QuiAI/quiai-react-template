@@ -1,0 +1,61 @@
+# quiai-react-template (0.1.0)
+
+> Machine-readable template summary for QuiAI Forge (commit: fc24886701bb8ed25695135c02bcdaafbc25e16d).
+
+## Stack
+- react: `^19.3.1`
+- vite: `^8.4.4`
+- typescript: `^7.1.2`
+- tailwindcss: `^4.3.5`
+- base_ui: `^1.9.0`
+- tanstack_router: `^1.171.0`
+- tanstack_query: `^5.108.6`
+- tanstack_table: `^9.3.3`
+- zod: `^4.6.7`
+- vitest: `^5.1.2`
+- oxlint: `^1.98.0`
+- oxfmt: `^0.83.0`
+
+## SDK Exports (`@/sdk`)
+- `$api`
+- `Can`
+- `cn`
+- `fetchClient`
+- `initTelemetry`
+- `telemetry`
+- `type PermissionCode`
+- `useAuthStore`
+
+## Scripts
+- `pnpm build`
+- `pnpm build:dev`
+- `pnpm build:prod`
+- `pnpm build:test`
+- `pnpm build:vercel`
+- `pnpm changelog`
+- `pnpm check:whitelist`
+- `pnpm cleanup`
+- `pnpm commit`
+- `pnpm commit:verify`
+- `pnpm commit:zh`
+- `pnpm dev`
+- `pnpm dev:local`
+- `pnpm dev:prod`
+- `pnpm dev:test`
+- `pnpm fmt`
+- `pnpm fmt:check`
+- `pnpm gen-route`
+- `pnpm gen:app-manifest`
+- `pnpm gen:manifest`
+- `pnpm knip`
+- `pnpm lint`
+- `pnpm lint:agent`
+- `pnpm lint:fix`
+- `pnpm preview`
+- `pnpm release`
+- `pnpm sa`
+- `pnpm test`
+- `pnpm test:unit`
+- `pnpm typecheck`
+- `pnpm upkg`
+- `pnpm verify`

@@ -13,13 +13,15 @@ import {
 type ErrorType = 'network' | 'timeout' | 'http' | 'backend' | 'cancelled' | 'unknown'
 
 export class ServiceError extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-    readonly type: ErrorType = 'backend',
-    readonly silent = false,
-  ) {
+  readonly code: string
+  readonly type: ErrorType
+  readonly silent: boolean
+
+  constructor(code: string, message: string, type: ErrorType = 'backend', silent = false) {
     super(message)
+    this.code = code
+    this.type = type
+    this.silent = silent
     this.name = 'ServiceError'
   }
 }

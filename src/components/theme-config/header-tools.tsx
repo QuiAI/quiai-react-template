@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import React, { useEffect, useState, type ReactNode } from 'react'
 import { Dialog, DropdownMenu } from 'radix-ui'
 import { Languages, Maximize, Minimize, Search, Sun, Moon, X, MonitorCog } from 'lucide-react'
 import { toast } from 'sonner'

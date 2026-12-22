@@ -1,3 +1,4 @@
+import React from 'react'
 import { $t } from '@/locales'
 
 export function LoginAgreement({

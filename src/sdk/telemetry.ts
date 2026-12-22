@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/react'
 
 export function initTelemetry() {
-  const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined
+  const dsn = import.meta.env.VITE_SENTRY_DSN
   if (!dsn) return
 
   Sentry.init({

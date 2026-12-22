@@ -28,7 +28,7 @@ export async function navigateHref(
   }
   const { path, search, hash } = splitHref(href)
   if (!path.startsWith('/') || path.startsWith('//')) return
-  const options = { to: path, search: router.options.parseSearch!(search), hash, replace }
+  const options = { to: path, search: router.options.parseSearch(search), hash, replace }
   if (newTab)
     window.open(
       router.history.createHref(router.buildLocation(options).publicHref),
@@ -38,12 +38,14 @@ export async function navigateHref(
   else await router.navigate(options)
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
 function isOptions(
   value: App.Global.RouterPushOptions | Record<string, unknown>,
 ): value is App.Global.RouterPushOptions {
-  return ['query', 'params'].some(
-    (key) => typeof (value as Record<string, unknown>)[key] === 'object',
-  )
+  return isRecord(value) && ['query', 'params'].some((key) => typeof value[key] === 'object')
 }
 
 export function useRouterPush() {

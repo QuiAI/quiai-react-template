@@ -54,7 +54,7 @@ export function useTable<Params, Row, Response = TableResult<Row>>(
   }, [options])
 
   useEffect(() => {
-    if (!query.enabled) return
+    if (!query.enabled) return undefined
     const controller = new AbortController()
     const { signal } = controller
     const { page, pageSize, params } = query

@@ -27,7 +27,7 @@ export function useCountdown(seconds = 60) {
   }))
 
   useEffect(() => {
-    if (timer.status !== 'running') return
+    if (timer.status !== 'running') return undefined
     const nextSecond = Math.ceil(timer.remainingMs / 1000) - 1
     const delay = Math.max(0, timer.deadline - Date.now() - nextSecond * 1000)
     const timeout = setTimeout(() => {

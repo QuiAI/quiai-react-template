@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { AlertDialog, Dialog, DropdownMenu } from 'radix-ui'
 import { CircleUserRound, LogOut } from 'lucide-react'
 import { useThemeConfig } from './preferences'

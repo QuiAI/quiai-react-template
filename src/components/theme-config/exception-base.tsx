@@ -1,3 +1,4 @@
+import React from 'react'
 import { useThemeConfig } from './preferences'
 import noPermission from './icons/no-permission.svg'
 import notFound from './icons/not-found.svg'

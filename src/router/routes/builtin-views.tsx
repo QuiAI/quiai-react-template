@@ -1,3 +1,4 @@
+import React from 'react'
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { ExceptionBase } from '@/components/theme-config'
 import { useLayout } from '@/layouts/preferences'
@@ -47,6 +48,7 @@ export function IframePage({ fullPath }: { fullPath?: string }) {
       id="iframePage"
       title="iframe"
       src={source}
+      sandbox="allow-scripts allow-forms allow-popups allow-downloads"
       className="min-h-0 w-full flex-1 border-0"
     />
   )

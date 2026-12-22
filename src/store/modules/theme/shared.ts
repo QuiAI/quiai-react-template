@@ -1,7 +1,7 @@
 import { getColorPalette } from '@/components/theme-config/settings/recommend'
 import { getRgb } from '@/utils/color/shared'
 import { themeSettings } from '@/theme/settings'
-import { themeVars } from '@/theme/vars'
+import { isThemePaletteColor, themeVars, THEME_COLOR_KEYS } from '@/theme/vars'
 import { DARK_CLASS } from '@/constants/app'
 
 /**
@@ -60,11 +60,13 @@ export function createThemeToken(
  * @param colors Theme colors
  * @param [recommended=false] Use recommended color. Default is `false`
  */
-function createThemePaletteColors(colors: App.Theme.ThemeColor, recommended = false) {
-  const colorKeys = Object.keys(colors) as App.Theme.ThemeColorKey[]
-  const colorPaletteVar = {} as App.Theme.ThemePaletteColor
+function createThemePaletteColors(
+  colors: App.Theme.ThemeColor,
+  recommended = false,
+): App.Theme.ThemePaletteColor {
+  const colorPaletteVar: Record<string, string> = {}
 
-  colorKeys.forEach((key) => {
+  for (const key of THEME_COLOR_KEYS) {
     const colorMap = getColorPalette(colors[key], recommended)
 
     colorPaletteVar[key] = colorMap.get(500)!
@@ -72,8 +74,9 @@ function createThemePaletteColors(colors: App.Theme.ThemeColor, recommended = fa
     colorMap.forEach((hex, number) => {
       colorPaletteVar[`${key}-${number}`] = hex
     })
-  })
+  }
 
+  if (!isThemePaletteColor(colorPaletteVar)) throw new Error('主题调色板生成不完整')
   return colorPaletteVar
 }
 
@@ -105,6 +108,9 @@ export function addThemeVarsToGlobal(
   }
   const rules = style.sheet?.cssRules
   if (!rules || rules.length < 2) return
-  setThemeVars(rules[0] as CSSStyleRule, tokens)
-  setThemeVars(rules[1] as CSSStyleRule, darkTokens)
+  const lightRule = rules[0]
+  const darkRule = rules[1]
+  if (!(lightRule instanceof CSSStyleRule) || !(darkRule instanceof CSSStyleRule)) return
+  setThemeVars(lightRule, tokens)
+  setThemeVars(darkRule, darkTokens)
 }

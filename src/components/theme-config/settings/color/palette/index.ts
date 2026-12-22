@@ -51,7 +51,7 @@ export function getPaletteColorByNumber(
 ) {
   const colorMap = getColorPalette(color, recommended)
 
-  return colorMap.get(number as ColorPaletteNumber)!
+  return colorMap.get(number)!
 }
 
 export * from './antd'

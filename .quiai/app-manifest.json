@@ -1,0 +1,540 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-22T05:07:07.856Z",
+  "app": "quiai-react-template",
+  "commit_sha": "fc24886701bb8ed25695135c02bcdaafbc25e16d",
+  "template_version": "0.1.0",
+  "installed_blocks": [
+    "ErrorFallback"
+  ],
+  "routes": [
+    "src/router/guard/route.ts",
+    "src/router/modules/home.ts",
+    "src/router/modules/index.ts",
+    "src/router/routes/builtin.ts",
+    "src/router/routes/index.ts"
+  ],
+  "features": [
+    "home"
+  ],
+  "local_components": [
+    {
+      "name": "Loading",
+      "path": "src/components/loading.tsx",
+      "import_count": 2,
+      "props_keys": [
+        "className",
+        "iconOnly",
+        "text"
+      ],
+      "used_primitives": [
+        "lucide-react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "AdminLayout",
+      "path": "src/components/theme-config/admin-layout.tsx",
+      "import_count": 1,
+      "props_keys": [
+        "children",
+        "collapsed",
+        "footer",
+        "fullContent",
+        "header",
+        "mobile",
+        "mode",
+        "onMask",
+        "onScroll",
+        "pinMenu",
+        "settings",
+        "sider",
+        "siderVisible",
+        "tab"
+      ],
+      "used_primitives": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "PageTabs",
+      "path": "src/components/theme-config/components/page-tabs.tsx",
+      "import_count": 1,
+      "props_keys": [
+        "active",
+        "className",
+        "onChange",
+        "onFullscreen",
+        "onRefresh",
+        "onSelect",
+        "tabs"
+      ],
+      "used_primitives": [
+        "lucide-react",
+        "radix-ui",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "HeaderTools",
+      "path": "src/components/theme-config/header-tools.tsx",
+      "import_count": 1,
+      "props_keys": [
+        "children",
+        "go",
+        "mobile",
+        "pages",
+        "userName"
+      ],
+      "used_primitives": [
+        "lucide-react",
+        "radix-ui",
+        "react",
+        "sonner"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "mask-icon",
+      "path": "src/components/theme-config/mask-icon.tsx",
+      "import_count": 3,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": ""
+    },
+    {
+      "name": "Brand",
+      "path": "src/components/theme-config/navigation.tsx",
+      "import_count": 3,
+      "props_keys": [
+        "active",
+        "go",
+        "groupLabel",
+        "pages",
+        "title"
+      ],
+      "used_primitives": [
+        "lucide-react",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "Appearance",
+      "path": "src/components/theme-config/settings-colors.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "lucide-react",
+        "radix-ui"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "Choice",
+      "path": "src/components/theme-config/settings-controls.tsx",
+      "import_count": 2,
+      "props_keys": [],
+      "used_primitives": [
+        "lucide-react",
+        "radix-ui",
+        "react",
+        "usehooks-ts"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "settings-data",
+      "path": "src/components/theme-config/settings-data.ts",
+      "import_count": 7,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": ""
+    },
+    {
+      "name": "GeneralSettings",
+      "path": "src/components/theme-config/settings-panels.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "sonner"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "ThemeConfig",
+      "path": "src/components/theme-config/settings.tsx",
+      "import_count": 11,
+      "props_keys": [
+        "defaultOpen",
+        "onOpenChange",
+        "open",
+        "userName"
+      ],
+      "used_primitives": [
+        "lucide-react",
+        "radix-ui",
+        "react",
+        "sonner"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "color-space",
+      "path": "src/components/theme-config/settings/color-space.ts",
+      "import_count": 6,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": ""
+    },
+    {
+      "name": "palette",
+      "path": "src/components/theme-config/settings/palette.ts",
+      "import_count": 4,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": ""
+    },
+    {
+      "name": "recommend",
+      "path": "src/components/theme-config/settings/recommend.ts",
+      "import_count": 5,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": ""
+    },
+    {
+      "name": "theme",
+      "path": "src/components/theme-config/settings/theme.ts",
+      "import_count": 5,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": "Default theme settings"
+    },
+    {
+      "name": "ThemeColorPicker",
+      "path": "src/components/theme-config/theme-color-picker.tsx",
+      "import_count": 1,
+      "props_keys": [
+        "value"
+      ],
+      "used_primitives": [
+        "radix-ui",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "ThemeLayout",
+      "path": "src/components/theme-config/theme-layout.tsx",
+      "import_count": 1,
+      "props_keys": [
+        "active",
+        "activeTab",
+        "groupLabel",
+        "pages",
+        "tabPages",
+        "themeConfig",
+        "title",
+        "userName"
+      ],
+      "used_primitives": [
+        "lucide-react",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "Watermark",
+      "path": "src/components/theme-config/watermark.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "react",
+        "react-dom"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "HomePage",
+      "path": "src/features/home/page.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": ""
+    },
+    {
+      "name": "BasicLayout",
+      "path": "src/layouts/basic-layout.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "@tanstack/react-router",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "LayoutContent",
+      "path": "src/layouts/content.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "@tanstack/react-router",
+        "react"
+      ],
+      "summary": "已关闭或失去权限的页面立即卸载。刷新仅重建当前页。"
+    }
+  ],
+  "local_hooks": [
+    {
+      "name": "useThemeConfig",
+      "path": "src/components/theme-config/index.ts",
+      "import_count": 2,
+      "params_signature": "",
+      "used_apis": [],
+      "summary": ""
+    },
+    {
+      "name": "useDarkMode",
+      "path": "src/components/theme-config/preferences.ts",
+      "import_count": 25,
+      "params_signature": "",
+      "used_apis": [
+        "usehooks-ts",
+        "zustand",
+        "zustand/middleware"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useApplyTheme",
+      "path": "src/components/theme-config/theme-transition.ts",
+      "import_count": 4,
+      "params_signature": "",
+      "used_apis": [
+        "react",
+        "react-dom"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useBasicLayout",
+      "path": "src/components/theme-config/use-basic-layout.ts",
+      "import_count": 2,
+      "params_signature": "",
+      "used_apis": [
+        "react",
+        "usehooks-ts"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useBasicLayout",
+      "path": "src/composables/layout.ts",
+      "import_count": 0,
+      "params_signature": "",
+      "used_apis": [],
+      "summary": ""
+    },
+    {
+      "name": "useAuth",
+      "path": "src/hooks/business/auth.ts",
+      "import_count": 4,
+      "params_signature": "",
+      "used_apis": [],
+      "summary": ""
+    },
+    {
+      "name": "useCaptcha",
+      "path": "src/hooks/business/captcha.ts",
+      "import_count": 0,
+      "params_signature": "send: (phone: string",
+      "used_apis": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useFormRules",
+      "path": "src/hooks/common/form.ts",
+      "import_count": 1,
+      "params_signature": "",
+      "used_apis": [
+        "zod"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useRouterPush",
+      "path": "src/hooks/common/router.ts",
+      "import_count": 2,
+      "params_signature": "",
+      "used_apis": [
+        "@tanstack/react-router"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "usePaginatedTable",
+      "path": "src/hooks/common/table.ts",
+      "import_count": 0,
+      "params_signature": "initialParams: P, request: ( params: P & Api.Common.CommonSearchParams, signal: AbortSignal,",
+      "used_apis": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useBoolean",
+      "path": "src/hooks/use-boolean.ts",
+      "import_count": 1,
+      "params_signature": "initialValue = false",
+      "used_apis": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useCountdown",
+      "path": "src/hooks/use-countdown.ts",
+      "import_count": 1,
+      "params_signature": "seconds = 60",
+      "used_apis": [
+        "react"
+      ],
+      "summary": "使用截止时间校正后台标签页的计时偏差。start 会重新开始，resume 从暂停处继续。"
+    },
+    {
+      "name": "useLoading",
+      "path": "src/hooks/use-loading.ts",
+      "import_count": 2,
+      "params_signature": "initialLoading = false",
+      "used_apis": [
+        "react"
+      ],
+      "summary": "手动加载和 run 的任务独立计数，最后一个任务结束后才解除忙碌状态。"
+    },
+    {
+      "name": "usePermission",
+      "path": "src/hooks/use-permission.ts",
+      "import_count": 1,
+      "params_signature": "granted: readonly string[], allowAll = false",
+      "used_apis": [
+        "react"
+      ],
+      "summary": "用于控制界面可见性。多项权限默认满足任意一项即可。"
+    },
+    {
+      "name": "useRequest",
+      "path": "src/hooks/use-request.ts",
+      "import_count": 0,
+      "params_signature": "queryKey: QueryKey, send: RequestSender<T>, { enabled = true, auth = true, id }: { enabled?: boolean; auth?: boolean; id?: string } = {},",
+      "used_apis": [
+        "@tanstack/react-query"
+      ],
+      "summary": "queryKey 应包含所有请求参数。同一 key 的调用共享缓存、在途请求和取消操作。"
+    },
+    {
+      "name": "useTable",
+      "path": "src/hooks/use-table.ts",
+      "import_count": 1,
+      "params_signature": "",
+      "used_apis": [
+        "react"
+      ],
+      "summary": "页码从 1 开始"
+    },
+    {
+      "name": "useDarkMode",
+      "path": "src/layouts/preferences.ts",
+      "import_count": 24,
+      "params_signature": "",
+      "used_apis": [],
+      "summary": ""
+    },
+    {
+      "name": "usePages",
+      "path": "src/layouts/routes.ts",
+      "import_count": 4,
+      "params_signature": "",
+      "used_apis": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useAuthStore",
+      "path": "src/sdk/auth.tsx",
+      "import_count": 5,
+      "params_signature": "",
+      "used_apis": [
+        "react",
+        "zustand",
+        "zustand/middleware"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useAuthStore",
+      "path": "src/sdk/index.ts",
+      "import_count": 2,
+      "params_signature": "",
+      "used_apis": [],
+      "summary": ""
+    },
+    {
+      "name": "useAccount",
+      "path": "src/store/modules/auth/shared.ts",
+      "import_count": 14,
+      "params_signature": "",
+      "used_apis": [
+        "zustand"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useRouteStore",
+      "path": "src/store/modules/route/index.ts",
+      "import_count": 2,
+      "params_signature": "",
+      "used_apis": [
+        "zustand"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useTabActions",
+      "path": "src/store/modules/tab/actions.ts",
+      "import_count": 0,
+      "params_signature": "",
+      "used_apis": [
+        "@tanstack/react-router"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useTabs",
+      "path": "src/store/modules/tab/index.ts",
+      "import_count": 2,
+      "params_signature": "",
+      "used_apis": [
+        "@tanstack/react-router",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "useTabOverrides",
+      "path": "src/store/modules/tab/overrides.ts",
+      "import_count": 3,
+      "params_signature": "",
+      "used_apis": [
+        "zustand"
+      ],
+      "summary": ""
+    }
+  ]
+}

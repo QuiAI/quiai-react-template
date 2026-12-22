@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDarkMode, type Preferences } from './preferences'
 
@@ -23,7 +23,7 @@ export function Watermark({
   const dark = useDarkMode()
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
-    if (!options.enableTime) return
+    if (!options.enableTime) return undefined
     const initial = window.requestAnimationFrame(() => setNow(new Date()))
     const timer = window.setInterval(() => setNow(new Date()), 1000)
     return () => {

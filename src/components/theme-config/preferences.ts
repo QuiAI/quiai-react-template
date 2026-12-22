@@ -7,6 +7,10 @@ import zh from './settings/zh-cn.json'
 import en from './settings/en-us.json'
 
 export type Preferences = typeof themeSettings
+function isPartialLayoutState(value: unknown): value is Partial<LayoutState> {
+  return typeof value === 'object' && value !== null
+}
+
 interface LayoutState {
   settings: Preferences
   locale: 'zh' | 'en'
@@ -72,7 +76,7 @@ export const useThemeConfig = create<LayoutState>()(
     {
       name: 'quiai-theme-v2',
       merge: (persisted, current) => {
-        const saved = persisted as Partial<LayoutState> | undefined
+        const saved = isPartialLayoutState(persisted) ? persisted : undefined
         return { ...current, ...saved, settings: defu(saved?.settings, current.settings) }
       },
       partialize: ({ settings, paths, locale, pinMenu, scrollPositions, tabLocations }) => ({

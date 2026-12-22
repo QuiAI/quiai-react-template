@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "scripts/**/*.{ts,mjs}",
     "src/main.tsx",
@@ -7,20 +7,33 @@
     "src/utils/color/index.ts",
     "src/components/ui/**/*.{ts,tsx}"
   ],
-  "project": [".env-config.ts", "scripts/**/*.{ts,mjs}", "build/**/*.ts", "src/**/*.{ts,tsx}"],
-  "ignore": ["src/mocks/**"],
+  "project": [
+    ".env-config.ts",
+    "oxlint.config.ts",
+    "oxfmt.config.ts",
+    "vitest.config.ts",
+    "scripts/**/*.{ts,mjs}",
+    "build/**/*.ts",
+    "src/**/*.{ts,tsx}"
+  ],
+  "ignore": ["src/mocks/**", ".quiai/**"],
   "ignoreDependencies": [
+    "@base-ui/react",
     "@hookform/resolvers",
+    "@t3-oss/env-core",
     "@tanstack/react-table",
     "class-variance-authority",
     "date-fns",
     "lucide-react",
-    "react-hook-form",
-    "tw-animate-css",
-    "usehooks-ts",
     "msw",
     "openapi-typescript",
+    "oxc-transform-react",
     "oxlint-tailwindcss",
-    "tailwindcss"
+    "react-hook-form",
+    "tailwindcss",
+    "tsrs",
+    "tw-animate-css",
+    "usehooks-ts",
+    "vitest"
   ]
 }

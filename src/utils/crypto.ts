@@ -55,7 +55,8 @@ export class Crypto<T extends object> {
         key,
         bytes.subarray(offset),
       )
-      return JSON.parse(new TextDecoder().decode(data)) as T
+      const parsed: T = JSON.parse(new TextDecoder().decode(data))
+      return parsed
     } catch {
       return null
     }

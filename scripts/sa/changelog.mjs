@@ -99,7 +99,10 @@ export function document(body, { total, zh }) {
 
 export function changelog(options) {
   const body = notes(options)
-  if (options.stdout || options.tag || options.dryRun) return console.log(body)
+  if (options.stdout || options.tag || options.dryRun) {
+    console.log(body)
+    return
+  }
   const { file, content } = document(body, options)
   writeFileSync(file, content)
   console.log(file)

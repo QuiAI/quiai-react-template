@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Dialog, Tabs, Tooltip } from 'radix-ui'
 import { X } from 'lucide-react'
 import { toast } from 'sonner'

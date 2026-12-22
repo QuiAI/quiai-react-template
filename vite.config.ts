@@ -25,7 +25,25 @@ export default defineConfig(({ mode, command, isPreview }) => {
     build: {
       sourcemap: env.VITE_SOURCE_MAP === 'Y',
       reportCompressedSize: false,
-      commonjsOptions: { ignoreTryCatch: false },
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react-vendor',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 30,
+              },
+              { name: 'tanstack-vendor', test: /node_modules[\\/]@tanstack[\\/]/, priority: 20 },
+              {
+                name: 'ui-vendor',
+                test: /node_modules[\\/](@base-ui|radix-ui|lucide-react)[\\/]/,
+                priority: 10,
+              },
+            ],
+          },
+        },
+      },
     },
   }
 })

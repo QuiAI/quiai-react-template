@@ -8,7 +8,8 @@ export function getHtmlBuildTime(html: string) {
 }
 
 export function setupAppVersionNotification() {
-  if (!import.meta.env.PROD || import.meta.env.VITE_AUTOMATICALLY_DETECT_UPDATE !== 'Y') return
+  if (!import.meta.env.PROD || import.meta.env.VITE_AUTOMATICALLY_DETECT_UPDATE !== 'Y')
+    return undefined
   let notified = false
   let active: AbortController | undefined
   let timer: number | undefined

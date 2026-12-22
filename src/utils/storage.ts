@@ -3,6 +3,14 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import localForage from 'localforage'
 import { Crypto } from './crypto'
 
+function ownKeys<T extends object>(values: Partial<T>): (keyof T)[] {
+  const keys: (keyof T)[] = []
+  for (const key in values) {
+    if (Object.hasOwn(values, key)) keys.push(key)
+  }
+  return keys
+}
+
 // 每个命名空间独立持久化。clear 只清除当前模板的键。
 export function createStorage<T extends object>(type: 'local' | 'session', prefix: string) {
   type State = { values: Partial<T>; expires: Partial<Record<keyof T, number>> }
@@ -51,9 +59,8 @@ export function createStorage<T extends object>(type: 'local' | 'session', prefi
     },
     remove,
     keys() {
-      const keys = Object.keys(store.getState().values) as (keyof T)[]
-      for (const key of keys) if (expired(key)) remove(key)
-      return Object.keys(store.getState().values) as (keyof T)[]
+      for (const key of ownKeys(store.getState().values)) if (expired(key)) remove(key)
+      return ownKeys(store.getState().values)
     },
     clear() {
       store.setState({ values: {}, expires: {} })
@@ -71,16 +78,15 @@ export function createEncryptedStorage<T extends object>(
   secret: string,
 ) {
   const storage = createStorage<{ [K in keyof T]: string }>(type, namespace)
-  const crypto = new Crypto<{ value: T[keyof T] }>(secret)
   return {
     async get<K extends keyof T>(key: K): Promise<T[K] | null> {
       const encrypted = storage.get(key)
       if (!encrypted) return null
-      const result = await crypto.decrypt(encrypted)
-      return result ? (result.value as T[K]) : null
+      const result = await new Crypto<{ value: T[K] }>(secret).decrypt(encrypted)
+      return result ? result.value : null
     },
     async set<K extends keyof T>(key: K, value: T[K], expire?: number | null) {
-      storage.set(key, await crypto.encrypt({ value }), expire)
+      storage.set(key, await new Crypto<{ value: T[K] }>(secret).encrypt({ value }), expire)
     },
     remove: storage.remove,
     clear: () => storage.clear(),

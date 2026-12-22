@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType } from 'react'
+import React, { lazy, Suspense, type ComponentType } from 'react'
 import { Menu, type LucideProps } from 'lucide-react'
 import { Icon as IconifyIcon, addAPIProvider, addCollection } from '@iconify/react'
 import { getLocalIconUrl } from '@/utils/icon'
@@ -36,14 +36,38 @@ const Dynamic = lazy(async () => {
   const { DynamicIcon, iconNames } = await import('lucide-react/dynamic')
   type Name = (typeof iconNames)[number]
   const available = new Set<string>(iconNames)
+  function isAvailable(name: string): name is Name {
+    return available.has(name)
+  }
   return {
-    default: ({ name, ...props }: LucideProps & { name: string }) =>
-      available.has(name) ? <DynamicIcon name={name as Name} {...props} /> : <Menu {...props} />,
+    default: ({ name, ...props }: LucideProps & { name: string }) => {
+      if (!isAvailable(name)) return <Menu {...props} />
+      return <DynamicIcon name={name} {...props} />
+    },
   }
 })
 
 export function registerRouteIcon(name: string, icon: ComponentType<LucideProps>) {
   menuIcons.set(name, icon)
+}
+
+function renderRegisteredIcon(icon: ComponentType<LucideProps>, size?: number, color?: string) {
+  return React.createElement(icon, { 'aria-hidden': true, size, color })
+}
+
+function renderIconifyIcon(name: string, size?: number, color?: string) {
+  const icon = iconifyComponent(name)
+  return (
+    <Suspense fallback={<Menu aria-hidden size={size} color={color} />}>
+      {React.createElement(icon, {
+        icon: name,
+        'aria-hidden': true,
+        width: size ?? '1em',
+        height: size ?? '1em',
+        color,
+      })}
+    </Suspense>
+  )
 }
 
 export function RouteIcon({
@@ -75,16 +99,9 @@ export function RouteIcon({
   const key = name?.startsWith(prefix)
     ? name.slice(prefix.length)
     : (name ?? import.meta.env.VITE_MENU_ICON)
-  const Icon = menuIcons.get(key)
-  if (Icon) return <Icon aria-hidden size={size} color={color} />
-  if (key.includes(':')) {
-    const Symbol = iconifyComponent(key)
-    return (
-      <Suspense fallback={<Menu aria-hidden size={size} color={color} />}>
-        <Symbol icon={key} aria-hidden width={size ?? '1em'} height={size ?? '1em'} color={color} />
-      </Suspense>
-    )
-  }
+  const registered = menuIcons.get(key)
+  if (registered) return renderRegisteredIcon(registered, size, color)
+  if (key.includes(':')) return renderIconifyIcon(key, size, color)
   return (
     <Suspense fallback={<Menu aria-hidden size={size} color={color} />}>
       <Dynamic name={key} size={size} color={color} />
