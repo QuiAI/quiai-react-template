@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import React from 'react'
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { ExceptionBase } from '@/components/theme-config'
@@ -18,13 +19,9 @@ export function ConstantPage() {
   const locale = useLayout((state) => (state.locale === 'zh' ? 'zh-CN' : 'en-US'))
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
-      <button
-        type="button"
-        className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
-        onClick={() => void router.navigate({ to: '/' })}
-      >
+      <Button type="button" onClick={() => void router.navigate({ to: '/' })}>
         {$t('common.backToHome', locale)}
-      </button>
+      </Button>
     </div>
   )
 }

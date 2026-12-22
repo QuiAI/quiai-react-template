@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { useLabels, useThemeConfig } from './preferences'
 import { presets, presetSettings, timeFormats } from './settings-data'
 import { Section, Toggle, Size, Choice, LayoutCards } from './settings-controls'
+import { Input } from '@/components/ui/input'
 
 function options(labels: Record<string, string>, values: string[]) {
   return values.map((value) => ({ value, label: labels[value] ?? value }))
@@ -234,7 +235,8 @@ export function GeneralSettings() {
             {!w.enableUserName && !w.enableTime && (
               <label className="flex items-center justify-between">
                 {m.text}
-                <input
+                <Input
+                  unstyled
                   aria-label={m.text}
                   className="h-7 w-[120px] rounded-md border px-2"
                   placeholder="SoybeanAdmin"

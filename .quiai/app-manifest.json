@@ -1,13 +1,27 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T07:15:06.752Z",
+  "generated_at": "2026-12-22T07:39:04.000Z",
   "app": "quiai-react-template",
-  "commit_sha": "17d61a8bbd8160f75054780f81cce7e8f29bb7d9",
+  "commit_sha": "9a0b8b5726cb375e752b4fa0c6833b48a742247e",
   "template_version": "0.1.0",
   "installed_blocks": [
     "ErrorFallback",
+    "alert-dialog",
     "button",
-    "select"
+    "checkbox",
+    "context-menu",
+    "dialog",
+    "dropdown-menu",
+    "input",
+    "popover",
+    "radio-group",
+    "select",
+    "sheet",
+    "slider",
+    "spinner",
+    "switch",
+    "tabs",
+    "tooltip"
   ],
   "routes": [
     "src/router/guard/route.ts",
@@ -19,8 +33,15 @@
     "src/router/routes/index.ts"
   ],
   "features": [
+    "component",
+    "dashboard",
     "home",
-    "login"
+    "login",
+    "management",
+    "orders",
+    "plugin",
+    "system",
+    "theme"
   ],
   "local_components": [
     {
@@ -43,7 +64,6 @@
         "text"
       ],
       "used_primitives": [
-        "lucide-react",
         "react"
       ],
       "summary": ""
@@ -54,7 +74,6 @@
       "import_count": 1,
       "props_keys": [],
       "used_primitives": [
-        "@base-ui/react/alert-dialog",
         "react"
       ],
       "summary": ""
@@ -98,8 +117,6 @@
         "tabs"
       ],
       "used_primitives": [
-        "@base-ui/react/context-menu",
-        "@base-ui/react/tooltip",
         "lucide-react",
         "react"
       ],
@@ -130,8 +147,6 @@
         "userName"
       ],
       "used_primitives": [
-        "@base-ui/react/dialog",
-        "@base-ui/react/menu",
         "lucide-react",
         "react",
         "sonner"
@@ -164,7 +179,6 @@
         "title"
       ],
       "used_primitives": [
-        "@base-ui/react/menu",
         "lucide-react",
         "react"
       ],
@@ -176,10 +190,6 @@
       "import_count": 1,
       "props_keys": [],
       "used_primitives": [
-        "@base-ui/react/checkbox",
-        "@base-ui/react/radio",
-        "@base-ui/react/radio-group",
-        "lucide-react",
         "react"
       ],
       "summary": ""
@@ -190,11 +200,6 @@
       "import_count": 2,
       "props_keys": [],
       "used_primitives": [
-        "@base-ui/react/radio",
-        "@base-ui/react/radio-group",
-        "@base-ui/react/select",
-        "@base-ui/react/switch",
-        "@base-ui/react/tooltip",
         "lucide-react",
         "react",
         "usehooks-ts"
@@ -231,9 +236,6 @@
         "userName"
       ],
       "used_primitives": [
-        "@base-ui/react/dialog",
-        "@base-ui/react/tabs",
-        "@base-ui/react/tooltip",
         "lucide-react",
         "react",
         "sonner"
@@ -353,8 +355,6 @@
         "value"
       ],
       "used_primitives": [
-        "@base-ui/react/popover",
-        "@base-ui/react/slider",
         "react"
       ],
       "summary": ""
@@ -396,9 +396,6 @@
         "userName"
       ],
       "used_primitives": [
-        "@base-ui/react/alert-dialog",
-        "@base-ui/react/dialog",
-        "@base-ui/react/menu",
         "lucide-react",
         "react"
       ],

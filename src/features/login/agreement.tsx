@@ -1,4 +1,5 @@
 import React from 'react'
+import { Checkbox } from '@/components/ui/checkbox'
 import { $t } from '@/locales'
 
 export function LoginAgreement({
@@ -17,11 +18,10 @@ export function LoginAgreement({
   return (
     <div className="flex flex-wrap items-center gap-1 text-sm">
       <label className="inline-flex items-center gap-2">
-        <input
-          type="checkbox"
+        <Checkbox
+          aria-label={$t('page.login.register.agreement', lang)}
           checked={checked}
-          onChange={(event) => onChange(event.target.checked)}
-          className="accent-primary"
+          onCheckedChange={onChange}
           required
         />
         {$t('page.login.register.agreement', lang)}

@@ -1,5 +1,5 @@
 import React from 'react'
-import { LoaderCircle } from 'lucide-react'
+import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/sdk/cn'
 
 interface LoadingProps {
@@ -10,14 +10,10 @@ interface LoadingProps {
 
 export function Loading({ text = '正在加载…', iconOnly = false, className }: LoadingProps) {
   const spinner = (
-    <LoaderCircle
+    <Spinner
       data-slot="loading-spinner"
       aria-hidden
-      className={cn(
-        'shrink-0 motion-safe:animate-spin',
-        iconOnly ? 'size-4' : 'size-5',
-        iconOnly && className,
-      )}
+      className={cn('shrink-0', iconOnly ? 'size-4' : 'size-5', iconOnly && className)}
     />
   )
   if (iconOnly) return spinner

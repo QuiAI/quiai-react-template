@@ -1,14 +1,21 @@
 import React, { useState, type ReactNode } from 'react'
-import { RadioGroup } from '@base-ui/react/radio-group'
-import { Radio } from '@base-ui/react/radio'
-import { Tooltip } from '@base-ui/react/tooltip'
-import { Select } from '@base-ui/react/select'
-import { Switch } from '@base-ui/react/switch'
-import { ChevronDown, Minus, Plus, CircleHelp } from 'lucide-react'
+
+import { Minus, Plus, CircleHelp } from 'lucide-react'
 import { cn } from '@/sdk/cn'
 import { useThemeConfig, useLabels } from './preferences'
 import { modes } from './settings-data'
 import { useMediaQuery } from 'usehooks-ts'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { RadioGroupItem, RadioGroup } from '@/components/ui/radio-group'
+import { Switch } from '@/components/ui/switch'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectItem,
+  SelectContent,
+} from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
 
 export function Section({
   title,
@@ -31,19 +38,20 @@ export function Section({
 
 function Hint({ text }: { text: ReactNode }) {
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger aria-label="帮助" className="ml-2">
+    <Tooltip>
+      <TooltipTrigger aria-label="帮助" className="ml-2">
         <CircleHelp size={14} className="fill-current stroke-card" />
-      </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Positioner className="isolate z-[10010] outline-none" sideOffset={5}>
-          <Tooltip.Popup className="z-[10010] max-w-64 rounded bg-zinc-800 px-3 py-2 text-sm text-white">
-            {text}
-            <Tooltip.Arrow className="size-2 rotate-45 bg-zinc-800" />
-          </Tooltip.Popup>
-        </Tooltip.Positioner>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+      </TooltipTrigger>
+      <TooltipContent
+        unstyled
+        positionerClassName="isolate z-[10010] outline-none"
+        sideOffset={5}
+        className="z-[10010] max-w-64 rounded bg-zinc-800 px-3 py-2 text-sm text-white"
+        arrowClassName="size-2 rotate-45 bg-zinc-800"
+      >
+        {text}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 export function Toggle({
@@ -63,14 +71,7 @@ export function Toggle({
         {label}
         {tip && <Hint text={tip} />}
       </span>
-      <Switch.Root
-        aria-label={label}
-        checked={checked}
-        onCheckedChange={onChange}
-        className="flex h-[22px] w-10 shrink-0 items-center rounded-full bg-black/14 p-0.5 transition-colors dark:bg-white/20 data-checked:bg-primary dark:data-checked:bg-primary"
-      >
-        <Switch.Thumb className="size-[18px] rounded-full bg-white shadow-md transition-transform data-checked:translate-x-[18px]" />
-      </Switch.Root>
+      <Switch aria-label={label} checked={checked} onCheckedChange={onChange} />
     </div>
   )
 }
@@ -97,8 +98,9 @@ export function Size({
   return (
     <div className="flex items-center justify-between gap-2">
       {label}
-      <div className="flex h-7 w-[120px] shrink-0 items-center rounded-[var(--input-radius)] border px-2 focus-within:border-primary hover:border-primary">
-        <input
+      <div className="flex data-[size=default]:h-7 w-[120px] shrink-0 items-center rounded-[var(--input-radius)] border px-2 focus-within:border-primary hover:border-primary">
+        <Input
+          unstyled
           aria-label={label}
           className="min-w-0 flex-1 appearance-none outline-none! [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]"
           type="number"
@@ -150,7 +152,7 @@ export function Choice<T extends string>({
         {label}
         {tip && <Hint text={tip} />}
       </span>
-      <Select.Root<T>
+      <Select<T>
         items={options}
         value={value}
 
@@ -159,32 +161,30 @@ export function Choice<T extends string>({
           if (option) change(option.value)
         }}
       >
-        <Select.Trigger
+        <SelectTrigger
           style={{ width: wide ? 210 : 120, maxWidth: '64%' }}
           aria-label={label}
-          className="flex h-7 w-[120px] shrink-0 items-center justify-between rounded-[var(--input-radius)] border px-2 hover:border-primary [&>span]:truncate"
+          className="flex h-7 w-[120px] shrink-0 items-center justify-between rounded-[var(--input-radius)] border px-2 py-0 hover:border-primary [&>span]:truncate"
         >
-          <Select.Value />
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Positioner alignItemWithTrigger={false} sideOffset={4} className="z-[10005]">
-            <Select.Popup className="max-h-[min(20rem,var(--available-height))] min-w-[max(120px,var(--anchor-width))] overflow-auto rounded bg-popover p-1 text-sm text-popover-foreground shadow-lg">
-              <Select.List>
-                {options.map((item) => (
-                  <Select.Item
-                    key={item.value}
-                    value={item.value}
-                    className="cursor-pointer rounded-sm px-2 py-1.5 outline-none data-highlighted:bg-muted data-selected:text-primary"
-                  >
-                    <Select.ItemText>{item.label}</Select.ItemText>
-                  </Select.Item>
-                ))}
-              </Select.List>
-            </Select.Popup>
-          </Select.Positioner>
-        </Select.Portal>
-      </Select.Root>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent
+          sideOffset={4}
+          positionerClassName="z-[10005]"
+          className="max-h-[min(20rem,var(--available-height))] min-w-[max(120px,var(--anchor-width))] overflow-auto rounded bg-popover p-1 text-sm text-popover-foreground shadow-lg"
+          position="popper"
+        >
+          {options.map((item) => (
+            <SelectItem
+              key={item.value}
+              value={item.value}
+              className="cursor-pointer rounded-sm px-2 py-1.5 outline-none data-highlighted:bg-muted data-selected:text-primary"
+            >
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   )
 }
@@ -231,10 +231,10 @@ export function LayoutCards() {
         )
         const main = <span className="flex-1 rounded-[4px] bg-primary/25" />
         return (
-          <Tooltip.Root key={mode}>
-            <Tooltip.Trigger
+          <Tooltip key={mode}>
+            <TooltipTrigger
               render={
-                <Radio.Root
+                <RadioGroupItem
                   aria-label={t[mode]}
                   value={mode}
                   className="group flex flex-col items-center"
@@ -265,21 +265,20 @@ export function LayoutCards() {
                     )}
                   </span>
                   <span className="mt-2 text-xs">{t[mode]}</span>
-                </Radio.Root>
+                </RadioGroupItem>
               }
             />
-            <Tooltip.Portal>
-              <Tooltip.Positioner
-                className="isolate z-[10010] outline-none"
-                side="bottom"
-                sideOffset={4}
-              >
-                <Tooltip.Popup className="z-[10010] max-w-72 rounded bg-zinc-800 px-3 py-2 text-sm text-white">
-                  {details[`${mode}_detail`]}
-                </Tooltip.Popup>
-              </Tooltip.Positioner>
-            </Tooltip.Portal>
-          </Tooltip.Root>
+            <TooltipContent
+              unstyled
+              positionerClassName="isolate z-[10010] outline-none"
+              side="bottom"
+              sideOffset={4}
+              className="z-[10010] max-w-72 rounded bg-zinc-800 px-3 py-2 text-sm text-white"
+              showArrow={false}
+            >
+              {details[`${mode}_detail`]}
+            </TooltipContent>
+          </Tooltip>
         )
       })}
     </RadioGroup>

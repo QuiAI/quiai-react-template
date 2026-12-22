@@ -1,8 +1,5 @@
 import React from 'react'
-import { RadioGroup } from '@base-ui/react/radio-group'
-import { Radio } from '@base-ui/react/radio'
-import { Checkbox } from '@base-ui/react/checkbox'
-import { Check } from 'lucide-react'
+
 import sunny from './icons/sunny.svg'
 import night from './icons/nightlight-rounded.svg'
 import auto from './icons/hdr-auto.svg'
@@ -13,6 +10,8 @@ import { schemes } from './settings-data'
 import { themeColors, useLabels, useDarkMode, useThemeConfig } from './preferences'
 import { switchScheme } from './theme-transition'
 import { recommend } from './settings/recommend'
+import { RadioGroupItem, RadioGroup } from '@/components/ui/radio-group'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const icons = { light: maskIcon(sunny), dark: maskIcon(night), auto: maskIcon(auto) }
 export function Appearance() {
@@ -38,7 +37,7 @@ export function Appearance() {
           {schemes.map((id) => {
             const Icon = icons[id]
             return (
-              <Radio.Root
+              <RadioGroupItem
                 key={id}
                 value={id}
                 className="soy-segment"
@@ -46,7 +45,7 @@ export function Appearance() {
                 aria-label={a.themeSchema[id]}
               >
                 <Icon className="size-4" />
-              </Radio.Root>
+              </RadioGroupItem>
             )
           })}
         </RadioGroup>
@@ -96,16 +95,12 @@ export function Appearance() {
                 {a.themeColor[key]}
                 {key === 'info' && (
                   <label className="flex cursor-pointer items-center gap-2">
-                    <Checkbox.Root
+                    <Checkbox
                       aria-label={a.themeColor.followPrimary}
                       checked={s.isInfoFollowPrimary}
                       onCheckedChange={(checked) => update({ isInfoFollowPrimary: checked })}
                       className="grid size-4 place-items-center rounded-[2px] border data-checked:border-primary data-checked:bg-primary"
-                    >
-                      <Checkbox.Indicator>
-                        <Check className="size-3.5 text-white" strokeWidth={3} />
-                      </Checkbox.Indicator>
-                    </Checkbox.Root>
+                    />
                     {a.themeColor.followPrimary}
                   </label>
                 )}

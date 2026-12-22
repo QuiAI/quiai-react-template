@@ -7,14 +7,14 @@ type StyledProps<T extends React.ElementType> = Omit<React.ComponentProps<T>, 'c
   className?: string
 }
 
-function Select({
+function Select<T extends string = string>({
   onValueChange,
   ...props
-}: Omit<SelectPrimitive.Root.Props<string>, 'onValueChange'> & {
-  onValueChange?: (value: string) => void
+}: Omit<SelectPrimitive.Root.Props<T>, 'onValueChange'> & {
+  onValueChange?: (value: T) => void
 }) {
   return (
-    <SelectPrimitive.Root<string>
+    <SelectPrimitive.Root<T>
       {...props}
       onValueChange={(value) => {
         if (value !== null) onValueChange?.(value)
@@ -61,6 +61,7 @@ function SelectContent({
   className,
   children,
   position = 'popper',
+  positionerClassName,
   align = 'start',
   side = 'bottom',
   sideOffset = 4,
@@ -68,11 +69,12 @@ function SelectContent({
 }: StyledProps<typeof SelectPrimitive.Popup> &
   Pick<SelectPrimitive.Positioner.Props, 'align' | 'side' | 'sideOffset'> & {
     position?: 'popper' | 'item-aligned'
+    positionerClassName?: string
   }) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
-        className="z-[60]"
+        className={cn('z-[60]', positionerClassName)}
         collisionPadding={8}
         alignItemWithTrigger={position === 'item-aligned'}
         align={align}

@@ -11,18 +11,18 @@ import { useDarkMode, useLayout } from '@/layouts/preferences'
 import { switchScheme } from '@/layouts/theme-transition'
 import { $t } from '@/locales'
 import { loginModuleRecord } from '@/constants/app'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Button } from '@/components/ui/button'
 import { Loading } from '@/components/loading'
 import { localStg } from '@/utils/storage'
 import { loginWith } from '@/store/modules/auth'
 import { loginServices } from './services'
 import { LoginAgreement } from './agreement'
 import { ServiceError, showRequestError } from '@/service/request/errors'
+import { Input } from '@/components/ui/input'
 
 const inputClass =
   'h-10 min-w-0 w-full rounded-md border bg-background px-3 outline-none focus:border-primary'
-const secondaryButton = 'h-10 rounded-md border px-3 text-sm hover:bg-accent disabled:opacity-50'
-const primaryButton =
-  'flex h-10 items-center justify-center gap-2 rounded-full bg-primary font-medium text-primary-foreground disabled:opacity-60'
 
 function PasswordInput({
   name,
@@ -36,7 +36,7 @@ function PasswordInput({
   const [visible, setVisible] = useState(false)
   return (
     <div className="relative">
-      <input
+      <Input
         name={name}
         type={visible ? 'text' : 'password'}
         autoComplete={current ? 'current-password' : 'new-password'}
@@ -156,7 +156,7 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
     <form onSubmit={submit} className="flex flex-col gap-4">
       {passwordLogin ? (
         <>
-          <input
+          <Input
             name="userName"
             autoComplete="username"
             defaultValue={localStg.get('loginUserName') ?? ''}
@@ -172,11 +172,10 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
           />
           <div className="flex items-center justify-between text-sm">
             <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
+              <Checkbox
+                aria-label={$t('page.login.pwdLogin.rememberMe', lang)}
                 checked={remember}
-                onChange={(event) => setRemember(event.target.checked)}
-                className="accent-primary"
+                onCheckedChange={setRemember}
               />
               {$t('page.login.pwdLogin.rememberMe', lang)}
             </label>
@@ -191,7 +190,7 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
         </>
       ) : (
         <>
-          <input
+          <Input
             name="phone"
             type="tel"
             autoComplete="tel"
@@ -203,7 +202,7 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
             className={inputClass}
           />
           <div className="flex gap-3">
-            <input
+            <Input
               name="code"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -212,28 +211,32 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
               required
               className={inputClass}
             />
-            <button
+            <Button
               type="button"
               disabled={captcha.isCounting || captcha.loading}
-              className={secondaryButton + ' shrink-0'}
+              variant="outline"
+              size="lg"
+              className="shrink-0"
               onClick={() => void captcha.getCaptcha(phone).catch(report)}
             >
               {captcha.loading ? <Loading iconOnly /> : captcha.label}
-            </button>
+            </Button>
           </div>
           {needsImage && (
             <div className="flex gap-3">
-              <input
+              <Input
                 name="imageCode"
                 aria-label={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
                 placeholder={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
                 required
                 className={inputClass}
               />
-              <button
+              <Button
                 type="button"
                 aria-label={$t('common.refresh', lang)}
-                className={secondaryButton + ' shrink-0'}
+                variant="outline"
+                size="lg"
+                className="shrink-0"
                 onClick={() => void imageCaptcha.refetch()}
               >
                 {imageCaptcha.data ? (
@@ -247,7 +250,7 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
                 ) : (
                   $t('common.refresh', lang)
                 )}
-              </button>
+              </Button>
             </div>
           )}
           {needsPassword && (
@@ -273,35 +276,40 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
           policy={policy}
         />
       )}
-      <button type="submit" disabled={busy} className={primaryButton}>
+      <Button type="submit" disabled={busy} size="lg" className="rounded-full">
         {busy && <Loading iconOnly />}
         {$t('common.confirm', lang)}
-      </button>
+      </Button>
       {passwordLogin ? (
         <div className="flex gap-3">
-          <button
+          <Button
             type="button"
-            className={secondaryButton + ' flex-1'}
+            variant="outline"
+            size="lg"
+            className="flex-1"
             onClick={() => void toggleLoginModule('code-login')}
           >
             {$t(loginModuleRecord['code-login'], lang)}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className={secondaryButton + ' flex-1'}
+            variant="outline"
+            size="lg"
+            className="flex-1"
             onClick={() => void toggleLoginModule('register')}
           >
             {$t(loginModuleRecord.register, lang)}
-          </button>
+          </Button>
         </div>
       ) : (
-        <button
+        <Button
           type="button"
-          className={secondaryButton}
+          variant="outline"
+          size="lg"
           onClick={() => void toggleLoginModule('pwd-login')}
         >
           {$t('page.login.common.back', lang)}
-        </button>
+        </Button>
       )}
     </form>
   )

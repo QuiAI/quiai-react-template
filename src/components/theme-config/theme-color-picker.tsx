@@ -1,6 +1,5 @@
 import React, { useState, type PointerEvent } from 'react'
-import { Popover } from '@base-ui/react/popover'
-import { Slider } from '@base-ui/react/slider'
+
 import {
   type HSV,
   toHSV,
@@ -14,6 +13,9 @@ import {
 } from './settings/color-space'
 
 import { swatches } from './settings-data'
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
+import { Slider } from '@/components/ui/slider'
+import { Input } from '@/components/ui/input'
 
 type PickerProps = { value: string; onChange: (value: string) => void }
 
@@ -82,27 +84,26 @@ function PickerPanel({ value, onChange }: PickerProps) {
           style={{ left: s + '%', top: 100 - v + '%', backgroundColor: value }}
         />
       </div>
-      <Slider.Root
+      <Slider
         className="relative mb-2 flex h-3 w-full touch-none items-center"
         min={0}
         max={360}
         value={h}
         onValueChange={(hue) => commit([hue, s, v])}
-      >
-        <Slider.Control className="relative flex size-full touch-none items-center">
-          <Slider.Track
-            className="size-full rounded-sm shadow-inner"
-            style={{
-              background: 'linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red)',
-            }}
-          />
-          <Slider.Thumb
-            aria-label="色相"
-            className="block h-4 w-2 rounded-sm border-2 border-white shadow"
-            style={{ background: 'hsl(' + h + ' 100% 50%)' }}
-          />
-        </Slider.Control>
-      </Slider.Root>
+        showIndicator={false}
+        controlClassName="relative flex size-full touch-none items-center"
+        trackProps={{
+          className: 'size-full rounded-sm shadow-inner data-horizontal:h-full',
+          style: {
+            background: 'linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red)',
+          },
+        }}
+        thumbProps={{
+          'aria-label': '色相',
+          className: 'block h-4 w-2 rounded-sm border-2 border-white shadow',
+          style: { background: 'hsl(' + h + ' 100% 50%)' },
+        }}
+      />
       <div className="flex h-7 items-stretch text-sm">
         <button
           type="button"
@@ -115,7 +116,8 @@ function PickerPanel({ value, onChange }: PickerProps) {
         {fields.map((field, index) => {
           const label = mode === 'HEX' ? mode : mode.charAt(index)
           return (
-            <input
+            <Input
+              unstyled
               key={label + field}
               aria-label={label}
               className="min-w-0 flex-1 border text-center first-of-type:rounded-l-[3px] last:rounded-r-[3px] focus:border-primary"
@@ -140,8 +142,8 @@ export function ThemeColorPicker(props: PickerProps & { label: string; disabled?
   const [version, setVersion] = useState(0)
   const lightness = hsv2hsl(...toHSV(props.value))[2]
   return (
-    <Popover.Root>
-      <Popover.Trigger
+    <Popover>
+      <PopoverTrigger
         aria-label={props.label}
         disabled={props.disabled}
         className="flex h-[34px] w-[90px] shrink-0 items-center rounded-[var(--input-radius)] border p-1 hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
@@ -152,36 +154,32 @@ export function ThemeColorPicker(props: PickerProps & { label: string; disabled?
         >
           {props.value}
         </span>
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner
-          className="isolate z-[10004] outline-none"
-          align="end"
-          sideOffset={4}
-          collisionPadding={8}
-        >
-          <Popover.Popup
-            aria-label={props.label}
-            className="z-[10004] w-60 rounded-[3px] bg-popover p-3 text-popover-foreground shadow-xl"
-          >
-            <PickerPanel key={version} {...props} />
-            <div className="mt-2 grid grid-cols-8 gap-2">
-              {swatches.map((color) => (
-                <button
-                  key={color}
-                  aria-label={color}
-                  className="size-5 rounded-sm"
-                  style={{ backgroundColor: color }}
-                  onClick={() => {
-                    props.onChange(color)
-                    setVersion((v) => v + 1)
-                  }}
-                />
-              ))}
-            </div>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+      </PopoverTrigger>
+      <PopoverContent
+        unstyled
+        positionerClassName="isolate z-[10004] outline-none"
+        align="end"
+        sideOffset={4}
+        collisionPadding={8}
+        aria-label={props.label}
+        className="z-[10004] w-60 rounded-[3px] bg-popover p-3 text-popover-foreground shadow-xl"
+      >
+        <PickerPanel key={version} {...props} />
+        <div className="mt-2 grid grid-cols-8 gap-2">
+          {swatches.map((color) => (
+            <button
+              key={color}
+              aria-label={color}
+              className="size-5 rounded-sm"
+              style={{ backgroundColor: color }}
+              onClick={() => {
+                props.onChange(color)
+                setVersion((v) => v + 1)
+              }}
+            />
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
   )
 }

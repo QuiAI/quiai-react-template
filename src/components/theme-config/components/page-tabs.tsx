@@ -7,13 +7,19 @@ import MinusUrl from '../icons/ant-design-line-outlined.svg'
 import MoveHorizontalUrl from '../icons/ant-design-column-width-outlined.svg'
 import RotateCwUrl from '../icons/ant-design-reload-outlined.svg'
 import XUrl from '../icons/ant-design-close-outlined.svg'
-import { ContextMenu } from '@base-ui/react/context-menu'
-import { Tooltip } from '@base-ui/react/tooltip'
+
 import { Loading } from '@/components/loading'
 import { cn } from '@/sdk/cn'
 import { useThemeConfig } from '../preferences'
 import './page-tabs.css'
 import { maskIcon } from '../mask-icon'
+import {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuItem,
+  ContextMenuContent,
+} from '@/components/ui/context-menu'
+import { Tooltip, TooltipTrigger, TooltipProvider, TooltipContent } from '@/components/ui/tooltip'
 
 const Refresh = maskIcon(RefreshUrl)
 const ArrowLeftToLine = maskIcon(ArrowLeftToLineUrl)
@@ -131,9 +137,9 @@ function ReloadButton({ label, onReload }: { label: string; onReload: () => void
   }
 
   return (
-    <Tooltip.Provider delay={100}>
-      <Tooltip.Root>
-        <Tooltip.Trigger
+    <TooltipProvider delay={100}>
+      <Tooltip>
+        <TooltipTrigger
           render={
             <button
               type="button"
@@ -146,21 +152,19 @@ function ReloadButton({ label, onReload }: { label: string; onReload: () => void
             </button>
           }
         />
-        <Tooltip.Portal>
-          <Tooltip.Positioner
-            className="isolate z-[120] outline-none"
-            side="bottom"
-            align="end"
-            sideOffset={8}
-          >
-            <Tooltip.Popup className="page-tabs-tooltip">
-              {label}
-              <Tooltip.Arrow className="page-tabs-tooltip-arrow" />
-            </Tooltip.Popup>
-          </Tooltip.Positioner>
-        </Tooltip.Portal>
-      </Tooltip.Root>
-    </Tooltip.Provider>
+        <TooltipContent
+          unstyled
+          positionerClassName="isolate z-[120] outline-none"
+          side="bottom"
+          align="end"
+          sideOffset={8}
+          className="page-tabs-tooltip"
+          arrowClassName="page-tabs-tooltip-arrow"
+        >
+          {label}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   )
 }
 
@@ -257,8 +261,8 @@ export function PageTabs({
               { label: text.all, icon: Minus, run: () => close(() => true) },
             ]
             return (
-              <ContextMenu.Root key={tab.id}>
-                <ContextMenu.Trigger
+              <ContextMenu key={tab.id}>
+                <ContextMenuTrigger
                   render={
                     <div
                       onMouseDown={(event) => {
@@ -297,33 +301,31 @@ export function PageTabs({
                     </div>
                   }
                 />
-                <ContextMenu.Portal>
-                  <ContextMenu.Positioner
-                    className="isolate z-[120] outline-none"
-                    collisionPadding={4}
-                    side="right"
-                    align="start"
-                    alignOffset={4}
-                  >
-                    <ContextMenu.Popup className="page-tabs-menu z-[120] p-1 text-sm data-closed:animate-out data-closed:fade-out data-open:animate-in data-open:fade-in data-open:zoom-in-90">
-                      {actions.map(
-                        ({ label, icon: Icon, run, disabled }) =>
-                          run && (
-                            <ContextMenu.Item
-                              key={label}
-                              disabled={disabled}
-                              onClick={run}
-                              className="flex h-[34px] items-center gap-[10px] rounded-[3px] pr-[28px] pl-1.5 outline-none transition-colors duration-300 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                            >
-                              <Icon className="size-4" />
-                              {label}
-                            </ContextMenu.Item>
-                          ),
-                      )}
-                    </ContextMenu.Popup>
-                  </ContextMenu.Positioner>
-                </ContextMenu.Portal>
-              </ContextMenu.Root>
+                <ContextMenuContent
+                  unstyled
+                  positionerClassName="isolate z-[120] outline-none"
+                  collisionPadding={4}
+                  side="right"
+                  align="start"
+                  alignOffset={4}
+                  className="page-tabs-menu z-[120] p-1 text-sm data-closed:animate-out data-closed:fade-out data-open:animate-in data-open:fade-in data-open:zoom-in-90"
+                >
+                  {actions.map(
+                    ({ label, icon: Icon, run, disabled }) =>
+                      run && (
+                        <ContextMenuItem
+                          key={label}
+                          disabled={disabled}
+                          onClick={run}
+                          className="flex h-[34px] items-center gap-[10px] rounded-[3px] pr-[28px] pl-1.5 outline-none transition-colors duration-300 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                        >
+                          <Icon className="size-4" />
+                          {label}
+                        </ContextMenuItem>
+                      ),
+                  )}
+                </ContextMenuContent>
+              </ContextMenu>
             )
           })}
         </div>

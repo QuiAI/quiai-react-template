@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import React from 'react'
 import type { FallbackProps } from 'react-error-boundary'
 
@@ -11,14 +12,15 @@ export function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : '未知错误'}
       </p>
-      <button
+      <Button
+        size="sm"
         type="button"
         data-testid="error-retry-btn"
         onClick={resetErrorBoundary}
-        className="mt-4 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground"
+        className="mt-4"
       >
         点击重试
-      </button>
+      </Button>
     </div>
   )
 }

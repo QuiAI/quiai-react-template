@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import React from 'react'
 import { useThemeConfig } from './preferences'
 import noPermission from './icons/no-permission.svg'
@@ -20,13 +21,13 @@ export function ExceptionBase({ type, onHome }: { type: keyof typeof icons; onHo
         alt={labels[type][zh ? 0 : 1]}
         className="size-100 max-w-full object-contain"
       />
-      <button
+      <Button
         type="button"
         className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
         onClick={onHome}
       >
         {zh ? '回到首页' : 'Back to Home'}
-      </button>
+      </Button>
     </section>
   )
 }
