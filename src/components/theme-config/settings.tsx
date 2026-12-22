@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { Dialog, Tabs, Tooltip } from 'radix-ui'
+import { Dialog } from '@base-ui/react/dialog'
+import { Tabs } from '@base-ui/react/tabs'
+import { Tooltip } from '@base-ui/react/tooltip'
 import { X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLabels, useThemeConfig } from './preferences'
@@ -70,10 +72,10 @@ export function ThemeConfig({
           <Swatch className="size-5" />
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[9998] bg-black/30 duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in" />
-          <Dialog.Content
+          <Dialog.Backdrop className="fixed inset-0 z-[9998] bg-black/30 duration-300 data-open:animate-in data-closed:animate-out data-closed:fade-out data-open:fade-in" />
+          <Dialog.Popup
             aria-describedby={undefined}
-            className="soy-drawer fixed inset-y-0 right-0 z-[9999] flex w-[400px] max-w-[90vw] flex-col overflow-hidden rounded-lg bg-card text-sm leading-[1.6] text-card-foreground shadow-2xl outline-none duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right"
+            className="soy-drawer fixed inset-y-0 right-0 z-[9999] flex w-[400px] max-w-[90vw] flex-col overflow-hidden rounded-lg bg-card text-sm leading-[1.6] text-card-foreground shadow-2xl outline-none duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right"
           >
             <div className="flex h-[51px] shrink-0 items-center justify-between border-b px-6">
               <Dialog.Title className="text-lg leading-none font-medium">
@@ -86,7 +88,7 @@ export function ThemeConfig({
                 <X size={18} />
               </Dialog.Close>
             </div>
-            <Tooltip.Provider delayDuration={220}>
+            <Tooltip.Provider delay={220}>
               <Tabs.Root
                 value={tab}
                 onValueChange={setTab}
@@ -97,19 +99,19 @@ export function ThemeConfig({
                   className="mb-4 flex h-10 rounded-md bg-accent p-1"
                 >
                   {Object.entries(t.tabs).map(([id, label]) => (
-                    <Tabs.Trigger key={id} value={id} className="soy-segment">
+                    <Tabs.Tab key={id} value={id} className="soy-segment">
                       {label}
-                    </Tabs.Trigger>
+                    </Tabs.Tab>
                   ))}
                 </Tabs.List>
                 {Object.entries(panels).map(([id, Panel]) => (
-                  <Tabs.Content
+                  <Tabs.Panel
                     key={id}
                     value={id}
                     className="flex min-h-[400px] flex-col gap-4 outline-none"
                   >
                     <Panel />
-                  </Tabs.Content>
+                  </Tabs.Panel>
                 ))}
               </Tabs.Root>
             </Tooltip.Provider>
@@ -134,7 +136,7 @@ export function ThemeConfig({
                 {t.configOperation.copyConfig}
               </button>
             </div>
-          </Dialog.Content>
+          </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>
     </>

@@ -148,7 +148,7 @@
 .page-tabs-menu,
 .page-tabs-tooltip {
   border-radius: 3px;
-  transform-origin: var(--radix-popper-transform-origin);
+  transform-origin: var(--transform-origin);
   box-shadow:
     0 3px 6px -4px rgb(0 0 0 / 12%),
     0 6px 16px rgb(0 0 0 / 8%),
@@ -182,8 +182,11 @@
   line-height: 1.6;
 }
 
-.page-tabs-tooltip svg {
-  color: #26262a;
+.page-tabs-tooltip-arrow {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background-color: #26262a;
 }
 
 [data-tab-mode='slider'] .page-tab {

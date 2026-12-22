@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T06:28:14.288Z",
-  "commit_sha": "43089a69ff16f18479bc40c5e8c83c3e1ab51acb",
+  "generated_at": "2026-12-22T06:54:48.347Z",
+  "commit_sha": "b65ceb0fc9d1c0d82235fc8fef3f21f3345fe02a",
   "repo": "QuiAI/quiai-react-template",
   "name": "quiai-react-template",
   "version": "0.1.0",
@@ -33,7 +33,6 @@
     "openapi-fetch": "^0.17.0",
     "openapi-react-query": "^0.5.0",
     "qs": "6.17.1",
-    "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-error-boundary": "^5.0.0",

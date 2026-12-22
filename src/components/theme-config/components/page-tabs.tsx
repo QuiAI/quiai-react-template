@@ -7,7 +7,8 @@ import MinusUrl from '../icons/ant-design-line-outlined.svg'
 import MoveHorizontalUrl from '../icons/ant-design-column-width-outlined.svg'
 import RotateCwUrl from '../icons/ant-design-reload-outlined.svg'
 import XUrl from '../icons/ant-design-close-outlined.svg'
-import { ContextMenu, Tooltip } from 'radix-ui'
+import { ContextMenu } from '@base-ui/react/context-menu'
+import { Tooltip } from '@base-ui/react/tooltip'
 import { Loading } from '@/components/loading'
 import { cn } from '@/sdk/cn'
 import { useThemeConfig } from '../preferences'
@@ -130,24 +131,33 @@ function ReloadButton({ label, onReload }: { label: string; onReload: () => void
   }
 
   return (
-    <Tooltip.Provider delayDuration={100}>
+    <Tooltip.Provider delay={100}>
       <Tooltip.Root>
-        <Tooltip.Trigger asChild>
-          <button
-            type="button"
-            aria-label={label}
-            aria-busy={loading}
-            className="page-tabs-reload flex h-9 w-11 rounded-md shrink-0 items-center justify-center"
-            onClick={reload}
-          >
-            {loading ? <Loading iconOnly className="size-5" /> : <Refresh className="size-5" />}
-          </button>
-        </Tooltip.Trigger>
+        <Tooltip.Trigger
+          render={
+            <button
+              type="button"
+              aria-label={label}
+              aria-busy={loading}
+              className="page-tabs-reload flex h-9 w-11 rounded-md shrink-0 items-center justify-center"
+              onClick={reload}
+            >
+              {loading ? <Loading iconOnly className="size-5" /> : <Refresh className="size-5" />}
+            </button>
+          }
+        />
         <Tooltip.Portal>
-          <Tooltip.Content side="bottom" align="end" sideOffset={8} className="page-tabs-tooltip">
-            {label}
-            <Tooltip.Arrow className="fill-current" />
-          </Tooltip.Content>
+          <Tooltip.Positioner
+            className="isolate z-[120] outline-none"
+            side="bottom"
+            align="end"
+            sideOffset={8}
+          >
+            <Tooltip.Popup className="page-tabs-tooltip">
+              {label}
+              <Tooltip.Arrow className="page-tabs-tooltip-arrow" />
+            </Tooltip.Popup>
+          </Tooltip.Positioner>
         </Tooltip.Portal>
       </Tooltip.Root>
     </Tooltip.Provider>
@@ -247,64 +257,71 @@ export function PageTabs({
               { label: text.all, icon: Minus, run: () => close(() => true) },
             ]
             return (
-              <ContextMenu.Root key={tab.id} modal={false}>
-                <ContextMenu.Trigger asChild>
-                  <div
-                    onMouseDown={(event) => {
-                      if (event.button === 1 && closeTabByMiddleClick) event.preventDefault()
-                    }}
-                    onMouseUp={(event) => {
-                      if (event.button === 1 && closeTabByMiddleClick && !tab.pinned) {
-                        event.preventDefault()
-                        closeCurrent()
-                      }
-                    }}
-                    data-page-tab
-                    data-tab-id={tab.id}
-                    data-active={current}
-                    className="page-tab relative inline-flex shrink-0 items-center justify-center whitespace-nowrap"
-                  >
-                    <button
-                      type="button"
-                      className="page-tab-label inline-flex items-center [&_svg]:size-4"
-                      aria-current={current ? 'page' : undefined}
-                      onClick={() => {
-                        if (!current) onSelect(tab.id)
+              <ContextMenu.Root key={tab.id}>
+                <ContextMenu.Trigger
+                  render={
+                    <div
+                      onMouseDown={(event) => {
+                        if (event.button === 1 && closeTabByMiddleClick) event.preventDefault()
                       }}
+                      onMouseUp={(event) => {
+                        if (event.button === 1 && closeTabByMiddleClick && !tab.pinned) {
+                          event.preventDefault()
+                          closeCurrent()
+                        }
+                      }}
+                      data-page-tab
+                      data-tab-id={tab.id}
+                      data-active={current}
+                      className="page-tab relative inline-flex shrink-0 items-center justify-center whitespace-nowrap"
                     >
-                      {tab.icon}
-                      {tab.label}
-                    </button>
-                    {!tab.pinned && (
                       <button
                         type="button"
-                        className="page-tab-close relative inline-flex size-4 items-center justify-center rounded-full"
-                        aria-label={`关闭${tab.label}`}
-                        onClick={closeCurrent}
-                      />
-                    )}
-                  </div>
-                </ContextMenu.Trigger>
+                        className="page-tab-label inline-flex items-center [&_svg]:size-4"
+                        aria-current={current ? 'page' : undefined}
+                        onClick={() => {
+                          if (!current) onSelect(tab.id)
+                        }}
+                      >
+                        {tab.icon}
+                        {tab.label}
+                      </button>
+                      {!tab.pinned && (
+                        <button
+                          type="button"
+                          className="page-tab-close relative inline-flex size-4 items-center justify-center rounded-full"
+                          aria-label={`关闭${tab.label}`}
+                          onClick={closeCurrent}
+                        />
+                      )}
+                    </div>
+                  }
+                />
                 <ContextMenu.Portal>
-                  <ContextMenu.Content
-                    className="page-tabs-menu z-[120] p-1 text-sm data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:zoom-in-90"
+                  <ContextMenu.Positioner
+                    className="isolate z-[120] outline-none"
                     collisionPadding={4}
+                    side="right"
+                    align="start"
+                    alignOffset={4}
                   >
-                    {actions.map(
-                      ({ label, icon: Icon, run, disabled }) =>
-                        run && (
-                          <ContextMenu.Item
-                            key={label}
-                            disabled={disabled}
-                            onSelect={run}
-                            className="flex h-[34px] items-center gap-[10px] rounded-[3px] pr-[28px] pl-1.5 outline-none transition-colors duration-300 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                          >
-                            <Icon className="size-4" />
-                            {label}
-                          </ContextMenu.Item>
-                        ),
-                    )}
-                  </ContextMenu.Content>
+                    <ContextMenu.Popup className="page-tabs-menu z-[120] p-1 text-sm data-closed:animate-out data-closed:fade-out data-open:animate-in data-open:fade-in data-open:zoom-in-90">
+                      {actions.map(
+                        ({ label, icon: Icon, run, disabled }) =>
+                          run && (
+                            <ContextMenu.Item
+                              key={label}
+                              disabled={disabled}
+                              onClick={run}
+                              className="flex h-[34px] items-center gap-[10px] rounded-[3px] pr-[28px] pl-1.5 outline-none transition-colors duration-300 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                            >
+                              <Icon className="size-4" />
+                              {label}
+                            </ContextMenu.Item>
+                          ),
+                      )}
+                    </ContextMenu.Popup>
+                  </ContextMenu.Positioner>
                 </ContextMenu.Portal>
               </ContextMenu.Root>
             )

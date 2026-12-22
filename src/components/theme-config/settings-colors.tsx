@@ -1,5 +1,6 @@
 import React from 'react'
-import { RadioGroup } from 'radix-ui'
+import { RadioGroup } from '@base-ui/react/radio-group'
+import { Radio } from '@base-ui/react/radio'
 import { Checkbox } from '@base-ui/react/checkbox'
 import { Check } from 'lucide-react'
 import sunny from './icons/sunny.svg'
@@ -28,7 +29,7 @@ export function Appearance() {
   return (
     <>
       <Section title={a.themeSchema.title} className="gap-4">
-        <RadioGroup.Root
+        <RadioGroup
           className="mx-auto flex h-[37px] w-[214px] max-w-full rounded-md bg-accent p-[3px]"
           aria-label={a.themeSchema.title}
           value={s.themeScheme}
@@ -37,7 +38,7 @@ export function Appearance() {
           {schemes.map((id) => {
             const Icon = icons[id]
             return (
-              <RadioGroup.Item
+              <Radio.Root
                 key={id}
                 value={id}
                 className="soy-segment"
@@ -45,10 +46,10 @@ export function Appearance() {
                 aria-label={a.themeSchema[id]}
               >
                 <Icon className="size-4" />
-              </RadioGroup.Item>
+              </Radio.Root>
             )
           })}
-        </RadioGroup.Root>
+        </RadioGroup>
         {!dark && s.layout.mode.includes('vertical') && (
           <Toggle
             label={t.layout.sider.inverted}

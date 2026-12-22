@@ -1,5 +1,7 @@
 import React, { useState, type ReactNode } from 'react'
-import { RadioGroup, Tooltip } from 'radix-ui'
+import { RadioGroup } from '@base-ui/react/radio-group'
+import { Radio } from '@base-ui/react/radio'
+import { Tooltip } from '@base-ui/react/tooltip'
 import { Select } from '@base-ui/react/select'
 import { Switch } from '@base-ui/react/switch'
 import { ChevronDown, Minus, Plus, CircleHelp } from 'lucide-react'
@@ -34,13 +36,12 @@ function Hint({ text }: { text: ReactNode }) {
         <CircleHelp size={14} className="fill-current stroke-card" />
       </Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content
-          className="z-[10010] max-w-64 rounded bg-zinc-800 px-3 py-2 text-sm text-white"
-          sideOffset={5}
-        >
-          {text}
-          <Tooltip.Arrow className="fill-zinc-800" />
-        </Tooltip.Content>
+        <Tooltip.Positioner className="isolate z-[10010] outline-none" sideOffset={5}>
+          <Tooltip.Popup className="z-[10010] max-w-64 rounded bg-zinc-800 px-3 py-2 text-sm text-white">
+            {text}
+            <Tooltip.Arrow className="size-2 rotate-45 bg-zinc-800" />
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
       </Tooltip.Portal>
     </Tooltip.Root>
   )
@@ -143,12 +144,8 @@ export function Choice<T extends string>({
   options: readonly { value: T; label: string }[]
   change: (v: T) => void
 }) {
-  const portalContainer = React.useRef<HTMLElement | null>(null)
-  const attachContainer = React.useCallback((element: HTMLDivElement | null) => {
-    portalContainer.current = element?.closest<HTMLElement>('[role="dialog"]') ?? null
-  }, [])
   return (
-    <div ref={attachContainer} className="flex items-center justify-between gap-2">
+    <div className="flex items-center justify-between gap-2">
       <span className="flex items-center">
         {label}
         {tip && <Hint text={tip} />}
@@ -156,7 +153,7 @@ export function Choice<T extends string>({
       <Select.Root<T>
         items={options}
         value={value}
-        modal={false}
+
         onValueChange={(next) => {
           const option = options.find((item) => item.value === next)
           if (option) change(option.value)
@@ -170,7 +167,7 @@ export function Choice<T extends string>({
           <Select.Value />
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </Select.Trigger>
-        <Select.Portal container={portalContainer}>
+        <Select.Portal>
           <Select.Positioner alignItemWithTrigger={false} sideOffset={4} className="z-[10005]">
             <Select.Popup className="max-h-[min(20rem,var(--available-height))] min-w-[max(120px,var(--anchor-width))] overflow-auto rounded bg-popover p-1 text-sm text-popover-foreground shadow-lg">
               <Select.List>
@@ -201,7 +198,7 @@ export function LayoutCards() {
   const mobile = useMediaQuery('(width < 640px)')
   const details: Record<string, string> = { ...t }
   return (
-    <RadioGroup.Root
+    <RadioGroup
       aria-label={t.title}
       value={layout.mode}
       disabled={mobile}
@@ -235,51 +232,56 @@ export function LayoutCards() {
         const main = <span className="flex-1 rounded-[4px] bg-primary/25" />
         return (
           <Tooltip.Root key={mode}>
-            <Tooltip.Trigger asChild>
-              <RadioGroup.Item
-                aria-label={t[mode]}
-                value={mode}
-                className="group flex flex-col items-center"
-              >
-                <span
-                  className={cn(
-                    'flex h-16 w-24 gap-1 rounded-[4px] p-1.5 shadow ring-2 ring-transparent transition-all group-hover:ring-primary group-aria-checked:ring-primary',
-                    !vertical && 'flex-col',
-                  )}
+            <Tooltip.Trigger
+              render={
+                <Radio.Root
+                  aria-label={t[mode]}
+                  value={mode}
+                  className="group flex flex-col items-center"
                 >
-                  {vertical ? (
-                    <>
-                      {sidebar}
-                      {mixed && <span className="w-4 rounded-[4px] bg-primary/45" />}
-                      <span className="flex flex-1 flex-col gap-1.5">
+                  <span
+                    className={cn(
+                      'flex h-16 w-24 gap-1 rounded-[4px] p-1.5 shadow ring-2 ring-transparent transition-all group-hover:ring-primary group-aria-checked:ring-primary',
+                      !vertical && 'flex-col',
+                    )}
+                  >
+                    {vertical ? (
+                      <>
+                        {sidebar}
+                        {mixed && <span className="w-4 rounded-[4px] bg-primary/45" />}
+                        <span className="flex flex-1 flex-col gap-1.5">
+                          {header}
+                          {main}
+                        </span>
+                      </>
+                    ) : (
+                      <>
                         {header}
-                        {main}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      {header}
-                      <span className="flex flex-1 gap-1.5">
-                        {mode !== 'horizontal' && sidebar}
-                        {main}
-                      </span>
-                    </>
-                  )}
-                </span>
-                <span className="mt-2 text-xs">{t[mode]}</span>
-              </RadioGroup.Item>
-            </Tooltip.Trigger>
+                        <span className="flex flex-1 gap-1.5">
+                          {mode !== 'horizontal' && sidebar}
+                          {main}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                  <span className="mt-2 text-xs">{t[mode]}</span>
+                </Radio.Root>
+              }
+            />
             <Tooltip.Portal>
-              <Tooltip.Content
+              <Tooltip.Positioner
+                className="isolate z-[10010] outline-none"
                 side="bottom"
-                className="z-[10010] max-w-72 rounded bg-zinc-800 px-3 py-2 text-sm text-white"
+                sideOffset={4}
               >
-                {details[`${mode}_detail`]}
-              </Tooltip.Content>
+                <Tooltip.Popup className="z-[10010] max-w-72 rounded bg-zinc-800 px-3 py-2 text-sm text-white">
+                  {details[`${mode}_detail`]}
+                </Tooltip.Popup>
+              </Tooltip.Positioner>
             </Tooltip.Portal>
           </Tooltip.Root>
         )
       })}
-    </RadioGroup.Root>
+    </RadioGroup>
   )
 }

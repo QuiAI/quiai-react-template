@@ -1,6 +1,6 @@
 # quiai-react-template (0.1.0)
 
-> Machine-readable template summary for QuiAI Forge (commit: 43089a69ff16f18479bc40c5e8c83c3e1ab51acb).
+> Machine-readable template summary for QuiAI Forge (commit: b65ceb0fc9d1c0d82235fc8fef3f21f3345fe02a).
 
 ## Stack
 - react: `^19.3.1`

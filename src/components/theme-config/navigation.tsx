@@ -8,7 +8,7 @@ import {
   Pin,
   PinOff,
 } from 'lucide-react'
-import { DropdownMenu } from 'radix-ui'
+import { Menu } from '@base-ui/react/menu'
 import logo from './icons/logo.svg'
 import { cn } from '@/sdk/cn'
 import { useThemeConfig } from './preferences'
@@ -71,22 +71,29 @@ export function Brand({
 function PopupItems({ pages, active, go }: Pick<NavProps, 'pages' | 'active' | 'go'>) {
   return pages.map((item) =>
     item.children?.length ? (
-      <DropdownMenu.Sub key={item.id}>
-        <DropdownMenu.SubTrigger className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-accent [&_svg]:size-4">
+      <Menu.SubmenuRoot key={item.id}>
+        <Menu.SubmenuTrigger className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-accent [&_svg]:size-4">
           {item.icon}
           <span className="flex-1">{item.label}</span>
           <ChevronRight />
-        </DropdownMenu.SubTrigger>
-        <DropdownMenu.Portal>
-          <DropdownMenu.SubContent className="z-[9900] min-w-40 rounded-md bg-card p-1 text-card-foreground shadow-lg">
-            <PopupItems pages={item.children} active={active} go={go} />
-          </DropdownMenu.SubContent>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Sub>
+        </Menu.SubmenuTrigger>
+        <Menu.Portal>
+          <Menu.Positioner
+            className="isolate z-[9900] outline-none"
+            side="right"
+            align="start"
+            alignOffset={-3}
+          >
+            <Menu.Popup className="z-[9900] min-w-40 rounded-md bg-card p-1 text-card-foreground shadow-lg">
+              <PopupItems pages={item.children} active={active} go={go} />
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.SubmenuRoot>
     ) : (
-      <DropdownMenu.Item
+      <Menu.Item
         key={item.id}
-        onSelect={() => go(item.id)}
+        onClick={() => go(item.id)}
         className={cn(
           'flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-accent [&_svg]:size-4',
           item.id === active && 'text-primary',
@@ -94,7 +101,7 @@ function PopupItems({ pages, active, go }: Pick<NavProps, 'pages' | 'active' | '
       >
         {item.icon}
         {item.label}
-      </DropdownMenu.Item>
+      </Menu.Item>
     ),
   )
 }
@@ -111,18 +118,20 @@ export function Breadcrumbs({ active, pages, go }: NavProps) {
         <span key={item.id} className="inline-flex min-w-0 items-center gap-2">
           {index > 0 && <span className="text-muted-foreground">/</span>}
           {item.children?.length ? (
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger className="inline-flex items-center gap-1 hover:text-primary">
+            <Menu.Root>
+              <Menu.Trigger className="inline-flex items-center gap-1 hover:text-primary">
                 {showIcon && item.icon}
                 <span className="truncate">{item.label}</span>
                 <ChevronDown />
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content className="z-[9900] min-w-40 rounded-md bg-card p-1 text-card-foreground shadow-lg">
-                  <PopupItems pages={item.children} active={active} go={go} />
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
+              </Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner className="isolate z-[9900] outline-none" sideOffset={4}>
+                  <Menu.Popup className="z-[9900] min-w-40 rounded-md bg-card p-1 text-card-foreground shadow-lg">
+                    <PopupItems pages={item.children} active={active} go={go} />
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
           ) : (
             <span aria-current="page" className="inline-flex items-center gap-1">
               {showIcon && item.icon}
@@ -167,26 +176,28 @@ function MenuItems({
     )
     if (group && (compact || top))
       return (
-        <DropdownMenu.Root key={item.id}>
-          <DropdownMenu.Trigger
+        <Menu.Root key={item.id}>
+          <Menu.Trigger
             className={row}
             aria-label={item.label}
             title={compact ? item.label : undefined}
           >
             {label}
             {top && <ChevronDown className="size-4!" />}
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner
+              className="isolate z-[9900] outline-none"
               side={top ? 'bottom' : 'right'}
               align="start"
               sideOffset={6}
-              className="z-[9900] min-w-40 rounded-md bg-card p-1 text-card-foreground shadow-lg"
             >
-              <PopupItems pages={item.children!} active={active} go={go} />
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+              <Menu.Popup className="z-[9900] min-w-40 rounded-md bg-card p-1 text-card-foreground shadow-lg">
+                <PopupItems pages={item.children!} active={active} go={go} />
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
       )
     return (
       <div key={item.id} className={cn(top && 'h-full')}>

@@ -1,11 +1,13 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T06:22:18.552Z",
+  "generated_at": "2026-12-22T06:54:48.743Z",
   "app": "quiai-react-template",
-  "commit_sha": "43089a69ff16f18479bc40c5e8c83c3e1ab51acb",
+  "commit_sha": "b65ceb0fc9d1c0d82235fc8fef3f21f3345fe02a",
   "template_version": "0.1.0",
   "installed_blocks": [
-    "ErrorFallback"
+    "ErrorFallback",
+    "button",
+    "select"
   ],
   "routes": [
     "src/router/guard/route.ts",
@@ -59,7 +61,7 @@
       "import_count": 1,
       "props_keys": [],
       "used_primitives": [
-        "radix-ui",
+        "@base-ui/react/alert-dialog",
         "react"
       ],
       "summary": ""
@@ -103,8 +105,9 @@
         "tabs"
       ],
       "used_primitives": [
+        "@base-ui/react/context-menu",
+        "@base-ui/react/tooltip",
         "lucide-react",
-        "radix-ui",
         "react"
       ],
       "summary": ""
@@ -134,8 +137,9 @@
         "userName"
       ],
       "used_primitives": [
+        "@base-ui/react/dialog",
+        "@base-ui/react/menu",
         "lucide-react",
-        "radix-ui",
         "react",
         "sonner"
       ],
@@ -167,8 +171,8 @@
         "title"
       ],
       "used_primitives": [
+        "@base-ui/react/menu",
         "lucide-react",
-        "radix-ui",
         "react"
       ],
       "summary": ""
@@ -180,8 +184,9 @@
       "props_keys": [],
       "used_primitives": [
         "@base-ui/react/checkbox",
+        "@base-ui/react/radio",
+        "@base-ui/react/radio-group",
         "lucide-react",
-        "radix-ui",
         "react"
       ],
       "summary": ""
@@ -192,10 +197,12 @@
       "import_count": 2,
       "props_keys": [],
       "used_primitives": [
+        "@base-ui/react/radio",
+        "@base-ui/react/radio-group",
         "@base-ui/react/select",
         "@base-ui/react/switch",
+        "@base-ui/react/tooltip",
         "lucide-react",
-        "radix-ui",
         "react",
         "usehooks-ts"
       ],
@@ -231,8 +238,10 @@
         "userName"
       ],
       "used_primitives": [
+        "@base-ui/react/dialog",
+        "@base-ui/react/tabs",
+        "@base-ui/react/tooltip",
         "lucide-react",
-        "radix-ui",
         "react",
         "sonner"
       ],
@@ -351,7 +360,8 @@
         "value"
       ],
       "used_primitives": [
-        "radix-ui",
+        "@base-ui/react/popover",
+        "@base-ui/react/slider",
         "react"
       ],
       "summary": ""
@@ -393,8 +403,10 @@
         "userName"
       ],
       "used_primitives": [
+        "@base-ui/react/alert-dialog",
+        "@base-ui/react/dialog",
+        "@base-ui/react/menu",
         "lucide-react",
-        "radix-ui",
         "react"
       ],
       "summary": ""

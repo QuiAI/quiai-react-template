@@ -1,5 +1,6 @@
 import React, { useEffect, useState, type ReactNode } from 'react'
-import { Dialog, DropdownMenu } from 'radix-ui'
+import { Dialog } from '@base-ui/react/dialog'
+import { Menu } from '@base-ui/react/menu'
 import { Languages, Maximize, Minimize, Search, Sun, Moon, X, MonitorCog } from 'lucide-react'
 import { toast } from 'sonner'
 import { useThemeConfig, useDarkMode } from './preferences'
@@ -94,8 +95,8 @@ export function HeaderTools({
             <Search />
           </Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-[9998] bg-black/30" />
-            <Dialog.Content
+            <Dialog.Backdrop className="fixed inset-0 z-[9998] bg-black/30" />
+            <Dialog.Popup
               aria-describedby={undefined}
               className="fixed top-[16vh] left-1/2 z-[9999] w-[540px] max-w-[92vw] -translate-x-1/2 rounded-lg bg-card p-4 shadow-xl"
             >
@@ -146,7 +147,7 @@ export function HeaderTools({
                   {zh ? '暂无搜索结果' : 'No results'}
                 </p>
               )}
-            </Dialog.Content>
+            </Dialog.Popup>
           </Dialog.Portal>
         </Dialog.Root>
       )}
@@ -156,32 +157,31 @@ export function HeaderTools({
         </button>
       )}
       {header.multilingual.visible && (
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger
+        <Menu.Root>
+          <Menu.Trigger
             className="soy-tool"
             aria-label={zh ? '切换语言' : 'Language'}
             title={zh ? '切换语言' : 'Language'}
           >
             <Languages />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content
-              className="z-[9900] rounded-md bg-card p-1 shadow-lg"
-              sideOffset={4}
-            >
-              {(['zh', 'en'] as const).map((id) => (
-                <DropdownMenu.Item
-                  key={id}
-                  className="cursor-pointer rounded px-4 py-2 outline-none aria-current:text-primary data-[highlighted]:bg-accent"
-                  aria-current={locale === id}
-                  onSelect={() => useThemeConfig.setState({ locale: id })}
-                >
-                  {id === 'zh' ? '简体中文' : 'English'}
-                </DropdownMenu.Item>
-              ))}
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner className="isolate z-[9900] outline-none" sideOffset={4}>
+              <Menu.Popup className="z-[9900] rounded-md bg-card p-1 shadow-lg">
+                {(['zh', 'en'] as const).map((id) => (
+                  <Menu.Item
+                    key={id}
+                    className="cursor-pointer rounded px-4 py-2 outline-none aria-current:text-primary data-[highlighted]:bg-accent"
+                    aria-current={locale === id}
+                    onClick={() => useThemeConfig.setState({ locale: id })}
+                  >
+                    {id === 'zh' ? '简体中文' : 'English'}
+                  </Menu.Item>
+                ))}
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
       )}
       <button
         className="soy-tool"

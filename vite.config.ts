@@ -37,7 +37,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
               { name: 'tanstack-vendor', test: /node_modules[\\/]@tanstack[\\/]/, priority: 20 },
               {
                 name: 'ui-vendor',
-                test: /node_modules[\\/](@base-ui|radix-ui|lucide-react)[\\/]/,
+                test: /node_modules[\\/](@base-ui|lucide-react)[\\/]/,
                 priority: 10,
               },
             ],

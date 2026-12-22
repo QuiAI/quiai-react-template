@@ -206,7 +206,7 @@
   transition: background-color 0.2s;
 }
 .soy-tool:hover,
-.soy-tool[data-state='open'] {
+.soy-tool[data-popup-open] {
   background-color: color-mix(in srgb, currentColor 7%, transparent);
 }
 .soy-tool svg {
@@ -224,12 +224,12 @@
     background 0.2s,
     box-shadow 0.2s;
 }
-.soy-segment[data-state='active'],
-.soy-segment[data-state='checked'] {
+.soy-segment[data-active],
+.soy-segment[data-checked] {
   background: var(--color-card);
   box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
 }
-.dark .soy-segment:is([data-state='active'], [data-state='checked']) {
+.dark .soy-segment:is([data-active], [data-checked]) {
   background: #47474d;
 }
 @media (width < 640px) {
