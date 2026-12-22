@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,16 +7,6 @@ const srcDir = path.join(root, 'src')
 
 function byCodeUnit(a, b) {
   return a < b ? -1 : a > b ? 1 : 0
-}
-
-function readGitSha() {
-  try {
-    return (
-      execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim() || null
-    )
-  } catch {
-    return null
-  }
 }
 
 async function walkTsFiles(dir) {
@@ -200,9 +189,7 @@ for (const [relFile, source] of fileContents) {
 const pkg = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'))
 const snapshot = {
   schema_version: '1.0',
-  generated_at: new Date().toISOString(),
   app: pkg.name,
-  commit_sha: readGitSha(),
   template_version: pkg.version ?? null,
   installed_blocks: [...new Set(installed_blocks)].toSorted(byCodeUnit),
   routes: routes.toSorted(byCodeUnit),

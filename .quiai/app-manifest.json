@@ -1,8 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T07:44:27.982Z",
   "app": "quiai-react-template",
-  "commit_sha": "0887e3995a33af2319e6a7188ad43f42b513f944",
   "template_version": "0.1.0",
   "installed_blocks": [
     "ErrorFallback",
@@ -25,6 +23,7 @@
   ],
   "routes": [
     "src/router/guard/route.ts",
+    "src/router/modules/demo.ts",
     "src/router/modules/home.ts",
     "src/router/modules/index.ts",
     "src/router/route-name.ts",
@@ -33,6 +32,7 @@
     "src/router/routes/index.ts"
   ],
   "features": [
+    "demo",
     "home",
     "login"
   ],
@@ -147,16 +147,6 @@
       "summary": ""
     },
     {
-      "name": "mask-icon",
-      "path": "src/components/theme-config/mask-icon.tsx",
-      "import_count": 3,
-      "props_keys": [],
-      "used_primitives": [
-        "react"
-      ],
-      "summary": ""
-    },
-    {
       "name": "Brand",
       "path": "src/components/theme-config/navigation.tsx",
       "import_count": 3,
@@ -183,6 +173,7 @@
       "import_count": 1,
       "props_keys": [],
       "used_primitives": [
+        "lucide-react",
         "react"
       ],
       "summary": ""
@@ -221,7 +212,7 @@
     {
       "name": "ThemeConfig",
       "path": "src/components/theme-config/settings.tsx",
-      "import_count": 12,
+      "import_count": 14,
       "props_keys": [
         "defaultOpen",
         "onOpenChange",
@@ -406,12 +397,61 @@
       "summary": ""
     },
     {
+      "name": "DemoAnalyticsPage",
+      "path": "src/features/demo/analytics/page.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "lucide-react",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "DemoNestedSettingsPage",
+      "path": "src/features/demo/nested/settings/page.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "lucide-react",
+        "react",
+        "sonner"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "DemoNestedTasksPage",
+      "path": "src/features/demo/nested/tasks/page.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "lucide-react",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "DemoOverviewPage",
+      "path": "src/features/demo/overview/page.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "@tanstack/react-router",
+        "lucide-react",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
       "name": "HomePage",
       "path": "src/features/home/page.tsx",
       "import_count": 1,
       "props_keys": [],
       "used_primitives": [
-        "react"
+        "@tanstack/react-router",
+        "lucide-react",
+        "react",
+        "sonner"
       ],
       "summary": ""
     },
@@ -609,7 +649,7 @@
     {
       "name": "useRouterPush",
       "path": "src/hooks/common/router.ts",
-      "import_count": 4,
+      "import_count": 6,
       "params_signature": "",
       "used_apis": [
         "@tanstack/react-router"

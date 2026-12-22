@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,16 +6,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 function byCodeUnit(a, b) {
   return a < b ? -1 : a > b ? 1 : 0
-}
-
-function readGitSha() {
-  try {
-    return (
-      execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim() || null
-    )
-  } catch {
-    return null
-  }
 }
 
 async function listFiles(dir, base = dir) {
@@ -65,8 +54,6 @@ const sdkIndex = await fs.readFile(path.join(root, 'src/sdk/index.ts'), 'utf8').
 
 const manifest = {
   schema_version: '1.0',
-  generated_at: new Date().toISOString(),
-  commit_sha: readGitSha(),
   repo: 'QuiAI/quiai-react-template',
   name: pkg.name,
   version: pkg.version,
@@ -102,7 +89,7 @@ await fs.writeFile(outPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
 const llmsLines = [
   `# ${manifest.name} (${manifest.version})`,
   '',
-  `> Machine-readable template summary for QuiAI Forge (commit: ${manifest.commit_sha ?? 'working-tree'}).`,
+  '> Machine-readable template summary for QuiAI Forge.',
   '',
   '## Stack',
   ...Object.entries(manifest.stack)

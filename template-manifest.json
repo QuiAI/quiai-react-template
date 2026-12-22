@@ -1,7 +1,5 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T07:39:31.361Z",
-  "commit_sha": "1f5b907ede88f98b00ec4fb9d03b41516b894294",
   "repo": "QuiAI/quiai-react-template",
   "name": "quiai-react-template",
   "version": "0.1.0",
