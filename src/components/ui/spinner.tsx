@@ -5,13 +5,14 @@ import { LoaderCircle } from 'lucide-react'
 
 function Spinner({ className, ...props }: React.ComponentProps<'svg'>) {
   return (
-    <LoaderCircle
-      data-slot="spinner"
-      role="status"
-      aria-label="Loading"
-      className={cn('size-4 motion-safe:animate-spin', className)}
-      {...props}
-    />
+    <output aria-label="Loading" className="inline-flex">
+      <LoaderCircle
+        data-slot="spinner"
+        aria-hidden
+        className={cn('size-4 motion-safe:animate-spin', className)}
+        {...props}
+      />
+    </output>
   )
 }
 

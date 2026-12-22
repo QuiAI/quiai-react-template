@@ -44,44 +44,54 @@ export function createRequest(
   report?: (error: ServiceError) => void,
 ) {
   let pending: { generation: number; promise: Promise<void> } | undefined
+  function refreshOnce(generation: number, error: ServiceError) {
+    if (pending?.generation === generation) return pending.promise
+    const valid = () => generation === session.generation()
+    const promise = session
+      .refresh()
+      .catch((reason) => {
+        if (valid()) session.logout(error, false)
+        throw reason
+      })
+      .finally(() => {
+        if (pending?.generation === generation) pending = undefined
+      })
+    pending = { generation, promise }
+    return promise
+  }
+  async function handleResponse<T>(
+    data: Reply<T>['data'],
+    auth: boolean,
+    attempt: number,
+    token: string | null | undefined,
+    generation: number,
+  ): Promise<{ done: true; value: T } | { done: false }> {
+    const valid = () => generation === session.generation()
+    if (!data) throw new ServiceError('INVALID_RESPONSE', '响应数据格式不正确')
+    if (auth && !valid()) throw new ServiceError('SESSION_CHANGED', '会话已切换', 'backend', true)
+    const code = String(data.code)
+    const action = policy(code)
+    if (action === 'success') return { done: true, value: data.data }
+    const error = new ServiceError(code, data.msg, 'backend', action === 'modalLogout')
+    if (!auth) throw error
+    if (action === 'expired' && attempt === 0 && token) {
+      if (token === session.token()) await refreshOnce(generation, error)
+      if (!valid() || !session.token()) throw error
+      return { done: false }
+    }
+    if (action === 'logout' || action === 'modalLogout' || action === 'expired')
+      session.logout(error, action === 'modalLogout')
+    throw error
+  }
   return async function request<T>(send: () => Promise<Reply<T>>, auth = true): Promise<T> {
     const generation = session.generation()
-    const valid = () => generation === session.generation()
     try {
       for (let attempt = 0; ; attempt++) {
         const token = session.token()
         const { data, response } = await send()
         if (!response.ok) throw responseError(response)
-        if (!data) throw new ServiceError('INVALID_RESPONSE', '响应数据格式不正确')
-        if (auth && !valid())
-          throw new ServiceError('SESSION_CHANGED', '会话已切换', 'backend', true)
-        const code = String(data.code)
-        const action = policy(code)
-        if (action === 'success') return data.data
-        const error = new ServiceError(code, data.msg, 'backend', action === 'modalLogout')
-        if (!auth) throw error
-        if (action === 'expired' && attempt === 0 && token) {
-          if (token === session.token()) {
-            if (pending?.generation !== generation) {
-              const promise = session
-                .refresh()
-                .catch((reason) => {
-                  if (valid()) session.logout(error, false)
-                  throw reason
-                })
-                .finally(() => {
-                  if (pending?.generation === generation) pending = undefined
-                })
-              pending = { generation, promise }
-            }
-            await pending.promise
-          }
-          if (!valid() || !session.token()) throw error
-        } else {
-          if (action === 'logout' || action === 'modalLogout' || action === 'expired')
-            session.logout(error, action === 'modalLogout')
-          throw error
-        }
+        const outcome = await handleResponse(data, auth, attempt, token, generation)
+        if (outcome.done) return outcome.value
       }
     } catch (cause) {
       if (cause instanceof Error && cause.name === 'AbortError') throw cause

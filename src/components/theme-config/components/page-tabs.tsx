@@ -260,6 +260,7 @@ export function PageTabs({
                 <ContextMenuTrigger
                   render={
                     <div
+                      role="presentation"
                       onMouseDown={(event) => {
                         if (event.button === 1 && closeTabByMiddleClick) event.preventDefault()
                       }}

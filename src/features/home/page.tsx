@@ -104,19 +104,21 @@ export default function HomePage() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center rounded-lg border border-border bg-muted p-0.5">
             {ranges.map((item) => (
-              <button
+              <Button
                 key={item.key}
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setRange(item.key)}
                 className={cn(
-                  'rounded-md px-3 py-1 text-xs font-medium transition-colors',
+                  'h-7 rounded-md px-3 py-1 text-xs font-medium transition-colors',
                   range === item.key
-                    ? 'bg-background text-foreground shadow-xs'
+                    ? 'bg-background text-foreground shadow-xs hover:bg-background'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {item.label}
-              </button>
+              </Button>
             ))}
           </div>
           <Button

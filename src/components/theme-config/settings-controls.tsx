@@ -102,7 +102,7 @@ export function Size({
         <Input
           unstyled
           aria-label={label}
-          className="min-w-0 flex-1 appearance-none outline-none! [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]"
+          className="min-w-0 flex-1 outline-none! [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]"
           type="number"
           step={step}
           min={min}

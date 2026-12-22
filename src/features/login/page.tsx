@@ -52,14 +52,16 @@ function PasswordInput({
         required
         className={inputClass + ' pr-10'}
       />
-      <button
+      <Button
         aria-label={visible ? 'Hide password' : 'Show password'}
         type="button"
-        className="absolute inset-y-0 right-0 px-3 text-muted-foreground transition-colors hover:text-foreground"
+        variant="ghost"
+        size="icon"
+        className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground"
         onClick={() => setVisible(!visible)}
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-      </button>
+      </Button>
     </div>
   )
 }
@@ -183,13 +185,15 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
               <label htmlFor="login-password" className="text-sm leading-none font-medium">
                 {zh ? '密码' : 'Password'}
               </label>
-              <button
+              <Button
                 type="button"
-                className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                variant="link"
+                size="sm"
+                className="h-auto p-0 text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
                 onClick={() => void toggleLoginModule('reset-pwd')}
               >
                 {$t('page.login.pwdLogin.forgetPassword', lang)}
-              </button>
+              </Button>
             </div>
             <PasswordInput
               id="login-password"

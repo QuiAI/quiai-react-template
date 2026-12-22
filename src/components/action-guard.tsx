@@ -18,9 +18,8 @@ export function ActionGuard({
   const { allowed, canRun } = useActionGuard({ login, network, permission, role })
   if (!allowed) return null
   return (
-    <span
-      role="group"
-      className="contents"
+    <fieldset
+      className="contents m-0 min-w-0 border-0 p-0"
       onClickCapture={(event) => {
         if (!canRun()) {
           event.preventDefault()
@@ -29,6 +28,6 @@ export function ActionGuard({
       }}
     >
       {children}
-    </span>
+    </fieldset>
   )
 }
