@@ -5,7 +5,7 @@ import { useCountdown } from '../use-countdown'
 import { useLayout } from '@/layouts/preferences'
 import { $t } from '@/locales'
 
-export function useCaptcha(send: (phone: string) => Promise<void>, seconds = 10) {
+export function useCaptcha(send: (phone: string) => Promise<void>, seconds = 60) {
   const { formRules } = useFormRules()
   const locale = useLayout((s) => (s.locale === 'zh' ? 'zh-CN' : 'en'))
   const { run, loading } = useLoading()

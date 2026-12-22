@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useParams, useRouter } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
 import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/hooks/business/auth'
@@ -14,6 +15,8 @@ import { Loading } from '@/components/loading'
 import { localStg } from '@/utils/storage'
 import { loginWith } from '@/store/modules/auth'
 import { loginServices } from './services'
+import { LoginAgreement } from './agreement'
+import { ServiceError, showRequestError } from '@/service/request/errors'
 
 const inputClass =
   'h-10 min-w-0 w-full rounded-md border bg-background px-3 outline-none focus:border-primary'
@@ -72,18 +75,34 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
   const { loading, run } = useLoading()
   const [phone, setPhone] = useState('')
   const [remember, setRemember] = useState(() => Boolean(localStg.get('loginUserName')))
+  const [agreed, setAgreed] = useState(false)
   const zh = lang === 'zh-CN'
-  const missing = () =>
-    new Error(zh ? '请先接入对应的认证服务' : 'Authentication service is not configured')
   const captcha = useCaptcha(async (number) => {
-    if (!loginServices.sendCaptcha) throw missing()
     await loginServices.sendCaptcha(number)
+    toast.success($t('page.login.codeLogin.sendCodeSuccess', lang))
   }, 60)
+  const needsImage = module === 'code-login' && import.meta.env.VITE_LOGIN_IMAGE_CAPTCHA === 'Y'
+  const imageCaptcha = useQuery({
+    queryKey: ['auth', 'image-captcha'],
+    queryFn: loginServices.getImageCaptcha,
+    enabled: needsImage,
+    refetchOnWindowFocus: false,
+    retry: false,
+  })
+  const protocol = import.meta.env.VITE_LOGIN_TERMS_URL
+  const policy = import.meta.env.VITE_LOGIN_PRIVACY_URL
+  const needsAgreement = module === 'register' && Boolean(protocol || policy)
   const passwordLogin = module === 'pwd-login'
   const needsPassword = module === 'register' || module === 'reset-pwd'
   const busy = loading || loginLoading
   function report(error: unknown) {
-    if (error && typeof error === 'object' && 'issues' in error && Array.isArray(error.issues)) {
+    if (error instanceof ServiceError) showRequestError(error)
+    else if (
+      error &&
+      typeof error === 'object' &&
+      'issues' in error &&
+      Array.isArray(error.issues)
+    ) {
       toast.error(error.issues[0]?.message ?? $t('common.error', lang))
     } else toast.error(error instanceof Error ? error.message : $t('common.error', lang))
   }
@@ -97,35 +116,39 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
         const userName = formRules.userName.parse(valueOf(data, 'userName').trim())
         const password = formRules.pwd.parse(valueOf(data, 'password'))
         await login(userName, password)
-        if (remember) localStg.set('loginUserName', userName)
+        if (remember) localStg.set('loginUserName', userName, null)
         else localStg.remove('loginUserName')
         return
       }
-      const input = {
+      if (needsAgreement && !agreed) return
+      const input: Api.Auth.PhoneCode = {
         phone: formRules.phone.parse(phone.trim()),
         code: formRules.code.parse(valueOf(data, 'code')),
       }
+      if (needsImage) {
+        if (!imageCaptcha.data) throw new Error($t('page.login.common.codePlaceholder', lang))
+        input.imageCaptchaId = imageCaptcha.data.id
+        input.imageCode = valueOf(data, 'imageCode').trim()
+      }
       if (module === 'code-login') {
         const codeLogin = loginServices.codeLogin
-        if (!codeLogin) throw missing()
         await run(() => loginWith(() => codeLogin(input)))
         return
       }
       if (module === 'bind-wechat') {
         const bindWechat = loginServices.bindWechat
-        if (!bindWechat) throw missing()
         await run(() => bindWechat(input))
       } else {
         const password = formRules.pwd.parse(valueOf(data, 'password'))
         createConfirmPwdRule(password).parse(valueOf(data, 'confirmPassword'))
         const request = module === 'register' ? loginServices.register : loginServices.resetPassword
-        if (!request) throw missing()
         await run(() => request({ ...input, password }))
       }
       toast.success(zh ? '操作成功' : 'Success')
       void toggleLoginModule('pwd-login')
     } catch (error) {
       report(error)
+      if (needsImage) void imageCaptcha.refetch()
     }
   }
 
@@ -198,6 +221,35 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
               {captcha.loading ? <Loading iconOnly /> : captcha.label}
             </button>
           </div>
+          {needsImage && (
+            <div className="flex gap-3">
+              <input
+                name="imageCode"
+                aria-label={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
+                placeholder={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
+                required
+                className={inputClass}
+              />
+              <button
+                type="button"
+                aria-label={$t('common.refresh', lang)}
+                className={secondaryButton + ' shrink-0'}
+                onClick={() => void imageCaptcha.refetch()}
+              >
+                {imageCaptcha.data ? (
+                  <img
+                    src={imageCaptcha.data.imageUrl}
+                    alt={$t('page.login.common.codePlaceholder', lang)}
+                    className="h-9"
+                  />
+                ) : imageCaptcha.isFetching ? (
+                  <Loading iconOnly />
+                ) : (
+                  $t('common.refresh', lang)
+                )}
+              </button>
+            </div>
+          )}
           {needsPassword && (
             <>
               <PasswordInput
@@ -211,6 +263,15 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
             </>
           )}
         </>
+      )}
+      {needsAgreement && (
+        <LoginAgreement
+          checked={agreed}
+          onChange={setAgreed}
+          lang={lang}
+          protocol={protocol}
+          policy={policy}
+        />
       )}
       <button type="submit" disabled={busy} className={primaryButton}>
         {busy && <Loading iconOnly />}

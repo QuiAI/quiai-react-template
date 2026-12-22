@@ -1,11 +1,13 @@
 import { lstatSync, readFileSync, writeFileSync } from 'node:fs'
 import { git } from './git.mjs'
+import { isValidVersion } from '@soybeanjs/changelog'
 
 export const versionTag =
   /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?$/
 
 function history(tag) {
-  if (tag !== undefined && !versionTag.test(tag)) throw new Error('Expected --tag vX.Y.Z')
+  if (tag !== undefined && (!versionTag.test(tag) || !isValidVersion(tag)))
+    throw new Error('Expected --tag vX.Y.Z')
   const ref = tag ? 'refs/tags/' + tag : 'HEAD'
   const log = git(
     'log',
@@ -29,7 +31,7 @@ function history(tag) {
   return releases
 }
 
-function section({ hash, date, name }, previous, zh) {
+function section({ hash, date, name }, previous, zh, options = {}) {
   const range = previous ? previous.hash + '..' + hash : hash
   const log = git('log', '--no-merges', '--format=%h%x09%s', range, '--')
   const groups = new Map()
@@ -41,10 +43,8 @@ function section({ hash, date, name }, previous, zh) {
     const [, type, scope, breaking, text] =
       /^([\w-]+)(?:\(([^)]+)\))?(!)?: (.+)$/.exec(subject) ?? []
     const group = breaking
-      ? zh
-        ? '破坏性变更'
-        : 'Breaking Changes'
-      : type || (zh ? '其他' : 'Other')
+      ? (options.titles?.breakingChanges ?? (zh ? '破坏性变更' : 'Breaking Changes'))
+      : (options.types?.[type] ?? type) || (zh ? '其他' : 'Other')
     if (!groups.has(group)) groups.set(group, [])
     const prefix = scope ? '**' + scope + '**: ' : ''
     groups.get(group).push(`- ${prefix}${text ?? subject} (${id})`)
@@ -56,7 +56,7 @@ function section({ hash, date, name }, previous, zh) {
   return `## ${name ?? 'Unreleased'} (${date})\n\n${body || (zh ? '无变更' : 'No changes')}`
 }
 
-export function notes({ tag, total, zh, next }) {
+export function notes({ tag, total, zh, next, config }) {
   if (total && tag !== undefined) throw new Error('Choose --total or --tag')
   const entries = history(tag)
   if (next) {
@@ -70,7 +70,7 @@ export function notes({ tag, total, zh, next }) {
   }
   return entries
     .slice(0, total ? entries.length : 1)
-    .map((entry, i) => section(entry, entries[i + 1], zh))
+    .map((entry, i) => section(entry, entries[i + 1], zh, config?.changelogOptions))
     .join('\n\n')
 }
 

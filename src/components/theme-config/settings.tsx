@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Dialog, Tabs, Tooltip } from 'radix-ui'
 import { X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -30,13 +30,15 @@ export function ThemeConfig({
   onOpenChange,
   userName,
 }: ThemeConfigProps) {
-  const [local, setOpen] = useState(defaultOpen)
   const [tab, setTab] = useState('appearance')
   const t = useLabels()
-  const { settings, reset, locale } = useThemeConfig()
+  const { settings, reset, locale, drawerOpen, setDrawerOpen } = useThemeConfig()
   useApplyTheme()
+  useEffect(() => {
+    if (defaultOpen && controlled === undefined) setDrawerOpen(true)
+  }, [defaultOpen, controlled, setDrawerOpen])
   function change(next: boolean) {
-    if (controlled === undefined) setOpen(next)
+    if (controlled === undefined) setDrawerOpen(next)
     onOpenChange?.(next)
   }
   async function copy() {
@@ -59,7 +61,7 @@ export function ThemeConfig({
   return (
     <>
       {settings.watermark.visible && <Watermark options={settings.watermark} userName={userName} />}
-      <Dialog.Root open={controlled ?? local} onOpenChange={change}>
+      <Dialog.Root open={controlled ?? drawerOpen} onOpenChange={change}>
         <Dialog.Trigger
           className="soy-tool"
           aria-label={t.themeDrawerTitle}

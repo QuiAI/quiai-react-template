@@ -1,15 +1,9 @@
-import { useAuthStore, type PermissionCode } from '@/sdk'
+import { useAuthStore } from '@/sdk'
 import { localStg } from '@/utils/storage'
 import { fetchLogin, fetchGetUserInfo } from '@/service/api'
 import { clearTabRoutes } from '../tab/helpers'
 import { generation, getToken, logout, useAccount } from './shared'
 
-const knownPermissions: PermissionCode[] = [
-  'order:read',
-  'order:write',
-  'order:delete',
-  'admin:all',
-]
 let loading: { generation: number; promise: Promise<Api.Auth.UserInfo> } | undefined
 
 export function initUserInfo() {
@@ -21,12 +15,11 @@ export function initUserInfo() {
       if (!token || generation() !== current) throw new Error('会话已切换')
       if (!info.userId || !Array.isArray(info.roles) || !Array.isArray(info.buttons))
         throw new Error('用户信息无效')
-      const permissions = knownPermissions.filter((code) => info.buttons.includes(code))
       const last = localStg.get('lastLoginUserId')
       if (last !== info.userId) clearTabRoutes()
       localStg.set('lastLoginUserId', info.userId)
       useAccount.setState({ userInfo: info })
-      useAuthStore.getState().setSession(token, permissions)
+      useAuthStore.getState().setSession(token, info.buttons, info.roles)
       return info
     })
     .finally(() => {

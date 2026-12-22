@@ -4,6 +4,7 @@
     "scripts/**/*.{ts,mjs}",
     "src/main.tsx",
     "src/sdk/index.ts",
+    "src/utils/color/index.ts",
     "src/components/ui/**/*.{ts,tsx}"
   ],
   "project": [".env-config.ts", "scripts/**/*.{ts,mjs}", "build/**/*.ts", "src/**/*.{ts,tsx}"],

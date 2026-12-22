@@ -1,12 +1,5 @@
-export class ServiceError extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-  ) {
-    super(message)
-    this.name = 'ServiceError'
-  }
-}
+import { normalizeRequestError, responseError, ServiceError } from './errors'
+export { ServiceError } from './errors'
 function codes(value: string) {
   return new Set(
     value
@@ -45,44 +38,56 @@ interface Session {
 type Reply<T> = { data?: App.Service.Response<T>; response: Response }
 
 // 同一会话的并发过期请求共享一次续期。切换用户后不能使用新用户凭证重放旧请求。
-export function createRequest(session: Session, policy = createResponsePolicy(import.meta.env)) {
+export function createRequest(
+  session: Session,
+  policy = createResponsePolicy(import.meta.env),
+  report?: (error: ServiceError) => void,
+) {
   let pending: { generation: number; promise: Promise<void> } | undefined
   return async function request<T>(send: () => Promise<Reply<T>>, auth = true): Promise<T> {
     const generation = session.generation()
     const valid = () => generation === session.generation()
-    for (let attempt = 0; ; attempt++) {
-      const token = session.token()
-      const { data, response } = await send()
-      if (!response.ok || !data)
-        throw new ServiceError(String(response.status), response.statusText || '请求失败')
-      if (auth && !valid()) throw new ServiceError('SESSION_CHANGED', '会话已切换')
-      const code = String(data.code)
-      const action = policy(code)
-      if (action === 'success') return data.data
-      const error = new ServiceError(code, data.msg)
-      if (!auth) throw error
-      if (action === 'expired' && attempt === 0 && token) {
-        if (token === session.token()) {
-          if (pending?.generation !== generation) {
-            const promise = session
-              .refresh()
-              .catch((reason) => {
-                if (valid()) session.logout(error, false)
-                throw reason
-              })
-              .finally(() => {
-                if (pending?.generation === generation) pending = undefined
-              })
-            pending = { generation, promise }
+    try {
+      for (let attempt = 0; ; attempt++) {
+        const token = session.token()
+        const { data, response } = await send()
+        if (!response.ok) throw responseError(response)
+        if (!data) throw new ServiceError('INVALID_RESPONSE', '响应数据格式不正确')
+        if (auth && !valid())
+          throw new ServiceError('SESSION_CHANGED', '会话已切换', 'backend', true)
+        const code = String(data.code)
+        const action = policy(code)
+        if (action === 'success') return data.data
+        const error = new ServiceError(code, data.msg, 'backend', action === 'modalLogout')
+        if (!auth) throw error
+        if (action === 'expired' && attempt === 0 && token) {
+          if (token === session.token()) {
+            if (pending?.generation !== generation) {
+              const promise = session
+                .refresh()
+                .catch((reason) => {
+                  if (valid()) session.logout(error, false)
+                  throw reason
+                })
+                .finally(() => {
+                  if (pending?.generation === generation) pending = undefined
+                })
+              pending = { generation, promise }
+            }
+            await pending.promise
           }
-          await pending.promise
+          if (!valid() || !session.token()) throw error
+        } else {
+          if (action === 'logout' || action === 'modalLogout' || action === 'expired')
+            session.logout(error, action === 'modalLogout')
+          throw error
         }
-        if (!valid() || !session.token()) throw error
-      } else {
-        if (action === 'logout' || action === 'modalLogout' || action === 'expired')
-          session.logout(error, action === 'modalLogout')
-        throw error
       }
+    } catch (cause) {
+      if (cause instanceof Error && cause.name === 'AbortError') throw cause
+      const error = normalizeRequestError(cause)
+      report?.(error)
+      throw error
     }
   }
 }

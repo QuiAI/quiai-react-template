@@ -67,6 +67,7 @@ declare namespace App {
     routePath: string
     icon?: string
     localIcon?: string
+    iconFontSize?: number
     children?: GlobalMenuOption[]
     i18nTitle?: I18nType.I18nKey
   }

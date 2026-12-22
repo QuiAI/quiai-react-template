@@ -27,7 +27,9 @@ const http = await flatRequest(async () => ({ response: new Response(null, { sta
 assert.ok(http.error instanceof ServiceError)
 assert.equal(http.error.code, '503')
 const offline = new Error('offline')
-assert.equal((await flatRequest(() => Promise.reject(offline))).error, offline)
+const normalized = (await flatRequest(() => Promise.reject(offline))).error
+assert.ok(normalized instanceof ServiceError)
+assert.equal(normalized.message, offline.message)
 
 const signals: AbortSignal[] = []
 function wait(signal: AbortSignal) {

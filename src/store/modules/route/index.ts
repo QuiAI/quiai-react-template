@@ -4,15 +4,14 @@ import { routes } from '@/router/modules'
 import { registered, HOME } from '@/router/routes'
 import { builtinRoutes } from '@/router/routes/builtin'
 import { fetchGetConstantRoutes, fetchGetUserRoutes } from '@/service/api'
-import { flatten } from '@/layouts/route-meta'
+import { flatten, isExternalHref, normalizeRoutePath } from '@/layouts/route-meta'
 import { initUserInfo } from '../auth'
 import { generation, getToken, logout, useAccount } from '../auth/shared'
 import { sortRoutes } from '@/utils/router/module'
 import { createStaticRoutes, filterAuthRoutesByRoles, filterRoutesByDev } from './shared'
-import { localStg } from '@/utils/storage'
 
-type Access = { routes: AuthRoute.Route[]; home: string }
-const empty: Access = { routes: [], home: HOME }
+type Access = { routes: AuthRoute.Route[]; tree: AuthRoute.Route[]; home: string }
+const empty: Access = { routes: [], tree: [], home: HOME }
 export const useRouteStore = create<Access>(() => empty)
 const dynamic = import.meta.env.VITE_AUTH_ROUTE_MODE === 'dynamic'
 const tree = [...routes, ...builtinRoutes.filter((r) => r.name !== 'home')]
@@ -26,19 +25,41 @@ export function resolveAccess(
   dev = import.meta.env.DEV,
 ): Access {
   const local = new Map(available.map((route) => [route.name, route]))
-  const permitted = flatten(sortRoutes(filterRoutesByDev(allowed, dev))).flatMap((match) => {
-    const route = local.get(match.name)
-    if (!route || (route.meta.isDev && !dev)) return []
-    local.delete(match.name)
-    const meta = { ...route.meta, ...match.meta }
-    if (route.path.includes('/$')) meta.hideInMenu = true
-    return [{ ...route, meta }]
-  })
+  // Preserve the server's authorized menu hierarchy, while only local registrations can mount pages.
+  const accepted = new Set<string>()
+  function resolveTree(items: AuthRoute.Route[]): AuthRoute.Route[] {
+    return items.flatMap((match) => {
+      const route = local.get(match.name)
+      if (accepted.has(match.name) || (route?.meta.isDev && !dev)) return []
+      accepted.add(match.name)
+      const children = resolveTree(match.children ?? [])
+      if (!route && !children.length) return []
+      if (match.children?.length && !children.length && route?.component !== 'self') return []
+      const base = route ?? { ...match, component: 'multi' as const }
+      const meta = { ...base.meta, ...match.meta }
+      // Only trust local page locations and external destinations.
+      meta.href = base.meta.href && isExternalHref(base.meta.href) ? base.meta.href : undefined
+      if (!meta.href) delete meta.href
+      if (base.meta.dynamicPath) meta.dynamicPath = base.meta.dynamicPath
+      else delete meta.dynamicPath
+      const path = route ? normalizeRoutePath(route) : base.path
+      if (path.includes('/$')) meta.hideInMenu = true
+      const result = { ...base, path, meta }
+      if (children.length) result.children = children
+      else delete result.children
+      return [result]
+    })
+  }
+  const menuTree = resolveTree(sortRoutes(filterRoutesByDev(allowed, dev)))
+  const permitted = flatten(menuTree).filter((route) => local.has(route.name))
+  const canBeHome = (route: AuthRoute.Route) =>
+    !route.children?.length && !route.redirect && !route.meta.href && !route.path.includes('/$')
   const first =
-    permitted.find((route) => route.name === home && !route.path.includes('/$')) ??
-    permitted.find((route) => !route.meta.hideInMenu && !route.meta.hide)
+    permitted.find((route) => route.name === home && canBeHome(route)) ??
+    permitted.find((route) => !route.meta.hideInMenu && !route.meta.hide && canBeHome(route))
   return {
     routes: first ? [first, ...permitted.filter((route) => route !== first)] : permitted,
+    tree: menuTree,
     home: first?.path ?? HOME,
   }
 }
@@ -58,7 +79,7 @@ async function loadAccess() {
   const info = useAccount.getState().userInfo
   const user =
     info ??
-    (token && (dynamic || localStg.get('refreshToken'))
+    (token
       ? await initUserInfo().catch((error: unknown) => {
           if (current === generation()) logout()
           throw error
@@ -86,12 +107,10 @@ async function loadAccess() {
   }
   const superUser = roles.includes(import.meta.env.VITE_STATIC_SUPER_ROLE)
   const authorized = superUser ? authRoutes : filterAuthRoutesByRoles(authRoutes, roles)
-  // 保留原模板的空白首页预览。显式登出清空 SDK 权限，不能再通过预览进入。
+  // 显式预览仅开放空白首页，不授予任何业务权限。
   const visible = token
     ? authorized
-    : authorized.filter(
-        (route) => route.name === 'home' && useAuthStore.getState().hasPermission('order:read'),
-      )
+    : authorized.filter((route) => route.name === 'home' && useAuthStore.getState().preview)
   return resolveAccess([...constantRoutes, ...visible], import.meta.env.VITE_ROUTE_HOME)
 }
 

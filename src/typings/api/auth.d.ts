@@ -16,5 +16,18 @@ declare namespace Api {
       roles: string[]
       buttons: string[]
     }
+    interface PhoneCode {
+      phone: string
+      code: string
+      imageCaptchaId?: string
+      imageCode?: string
+    }
+    interface PhonePassword extends PhoneCode {
+      password: string
+    }
+    interface ImageCaptcha {
+      id: string
+      imageUrl: string
+    }
   }
 }

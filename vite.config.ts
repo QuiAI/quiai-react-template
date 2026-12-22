@@ -1,23 +1,24 @@
-import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { getServiceEnvConfig } from './.env-config'
 import { createViteProxy, getBuildTime } from './build/config'
 import { setupVitePlugins } from './build/plugins'
 import { getServiceBaseURL } from './src/utils/service'
+import { getRootPath, getSrcPath } from './build/utils'
 
 export default defineConfig(({ mode, command, isPreview }) => {
-  const root = fileURLToPath(new URL('.', import.meta.url))
+  const root = getRootPath()
   const env = getServiceEnvConfig(mode, root)
   const dev = command === 'serve' && !isPreview
   const buildTime = getBuildTime()
-  const { baseURL } = getServiceBaseURL(env, dev && env.VITE_HTTP_PROXY === 'Y')
+  const { baseURL, otherBaseURL } = getServiceBaseURL(env, dev && env.VITE_HTTP_PROXY === 'Y')
   return {
     base: env.VITE_BASE_URL,
-    resolve: { alias: { '~': root, '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+    resolve: { alias: { '~': root, '@': getSrcPath() } },
     plugins: setupVitePlugins(buildTime),
     define: {
       BUILD_TIME: JSON.stringify(buildTime),
       'import.meta.env.VITE_API_BASE': JSON.stringify(baseURL),
+      OTHER_SERVICE_BASE_URLS: JSON.stringify(otherBaseURL),
     },
     server: { host: '127.0.0.1', proxy: createViteProxy(env, dev) },
     preview: { host: '127.0.0.1' },

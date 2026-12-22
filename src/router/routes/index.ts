@@ -1,7 +1,7 @@
 import HomePage from '@/features/home/page'
 import LoginPage from '@/features/login/page'
 import { lazy, type FunctionComponent } from 'react'
-import { allRoutes } from '@/layouts/route-meta'
+import { allRoutes, isExternalHref, normalizeRoutePath } from '@/layouts/route-meta'
 import { builtinRoutes } from './builtin'
 import {
   ConstantPage,
@@ -39,7 +39,15 @@ export const registered = [
       if (route.name === 'iframe-page') return { ...route, path: '/iframe-page/$url' }
       return route
     }),
-].filter((route) => Object.hasOwn(views, route.name) && !route.meta.href)
+]
+  .filter(
+    (route) =>
+      Object.hasOwn(views, route.name) ||
+      route.children?.length ||
+      route.redirect ||
+      isExternalHref(route.meta.href),
+  )
+  .map((route) => ({ ...route, path: normalizeRoutePath(route) }))
 export const HOME =
   registered.find(
     (route) => route.name === import.meta.env.VITE_ROUTE_HOME && !route.path.includes('/$'),

@@ -224,6 +224,7 @@
     "500": "服务器错误",
     "login": "登录",
     "iframe-page": "外链页面",
+    "constant-page": "固定页面",
     "home": "首页"
   },
   "page": {

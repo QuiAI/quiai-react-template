@@ -20,13 +20,19 @@ QuiAI Forge 配套的 React 19 后台管理起手模板，沿用 `qforge` 技术
 
 ## 页面和路由
 
-模板只注册首页。业务页面从 [src/features/home/page.tsx](src/features/home/page.tsx) 开始，首页路由位于 [src/router/modules/home.ts](src/router/modules/home.ts)。业务模块在 `src/features/<模块>/page.tsx` 导出默认组件，`src/router/routes/index.ts` 按路由名绑定页面。
+模板只保留一个业务首页，并内置登录、异常、固定页和 iframe。业务页面从 [src/features/home/page.tsx](src/features/home/page.tsx) 开始，首页路由位于 [src/router/modules/home.ts](src/router/modules/home.ts)。业务模块在 `src/features/<模块>/page.tsx` 导出默认组件，`src/router/routes/index.ts` 按路由名绑定页面。
 
-主题和布局复用 registry 安装的组件。权限、请求、页签、主题与构建等模块对照 Soybean Admin v2.3.1 迁移，详见[源码对照和接入说明](docs/soybean-admin-2.3.1.md)。`src/mocks/handlers.ts` 留作项目的 MSW 接口入口，默认没有模拟业务数据。
+主题和布局复用 registry 安装的组件。主题配置基于 Soybean Admin v2.3.1，通用能力对照 thin 分支和 2.3.1 迁移，详见[源码对照和接入说明](docs/soybean-admin-2.3.1.md)。`src/mocks/handlers.ts` 留作项目的 MSW 接口入口，开发时通过 `VITE_MOCK_ENABLED=Y` 启动，默认没有模拟业务数据。
 
 用 `pnpm gen-route reports_detail --dry-run` 预览页面与路由文件路径，去掉 `--dry-run` 后生成。默认启用静态权限，新增页面需登录。用 `pnpm cleanup --dry-run` 检查本地构建产物和 Vite 缓存的清理范围。
 
 带参数的路由可以通过 `pnpm gen-route _admin_reports_detail --param id --dry-run` 预览。直接运行 `pnpm gen-route` 进入交互模式。
+
+父级菜单通过路由的 `children` 声明，实际页面仍由本地注册表绑定。生成页面会更新 `src/typings/router-page.d.ts`；开发服务会自动监听路由模块的新增、修改和删除。也可通过 `pnpm gen-route-types` 手动刷新类型。
+
+`VITE_TEMPLATE_PREVIEW=Y` 仅在开发环境提供空白首页预览，真实登录才能获得后端按钮码与角色权限。使用 `Can`、`useAuth` 或 `ActionGuard` 进行业务权限、登录状态和网络状态判断。
+
+请求统一使用 SDK 的 `fetchClient` 或 `createServiceClient('files')`。支持 60 秒默认超时、业务码续期、错误提示去重、FormData 和 URL 编码、多接口结果适配。默认认证 API 以及扩展接口契约见 `src/typings/api/paths.d.ts` 和 `src/features/login/services.ts`，实际联调以项目后端为准。
 
 ## 工程命令
 
@@ -34,7 +40,7 @@ QuiAI Forge 配套的 React 19 后台管理起手模板，沿用 `qforge` 技术
 
 ## 主题配置
 
-`src/components/theme-config/` 由 shadcn 从 `@quiai/theme-config` 安装。维护入口位于 quiai-registry 的 `registry/react/blocks/theme-config/`。模板在 `src/layouts/basic-layout.tsx` 传入路由、页签、标题与登录用户。未加载账号时沿用 `Super` 作为预览名。
+`src/components/theme-config/` 由 shadcn 从 `@quiai/theme-config` 安装。维护入口位于 quiai-registry 的 `registry/react/blocks/theme-config/`。模板在 `src/layouts/basic-layout.tsx` 传入路由树、页签、标题与登录用户。开发预览模式使用 `Super` 显示名。
 
 在 registry 中执行 `pnpm check` 并启动本地预览后，可在此仓库检查并同步更新。
 

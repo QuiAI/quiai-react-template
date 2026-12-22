@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { document, notes, readFile, versionTag } from './changelog.mjs'
 import { git, prompt } from './git.mjs'
+import { versionBump } from 'bumpp'
 
 function bump(current, requested) {
   const index = ['major', 'minor', 'patch'].indexOf(requested)
@@ -21,7 +22,7 @@ function bump(current, requested) {
   return 'v' + requested
 }
 
-export async function release({ version, dryRun, zh }) {
+export async function release({ version, dryRun, zh, config }) {
   if (git('rev-parse', '--show-prefix')) throw new Error('Run release from the repository root')
   const path = 'package.json'
   const pkg = JSON.parse(readFile(path))
@@ -37,16 +38,27 @@ export async function release({ version, dryRun, zh }) {
   }
   const tag = bump(pkg.version, version)
   if (git('tag', '--list', tag)) throw new Error('Tag already exists: ' + tag)
-  const body = notes({ next: tag, zh })
+  const body = notes({ next: tag, zh, config })
   const { file, content } = document(body, { zh })
   const message = 'chore(projects): release ' + tag
   console.log(message + '\n' + body)
   if (dryRun) return
 
-  pkg.version = tag.slice(1)
-  writeFileSync(path, JSON.stringify(pkg, null, 2) + '\n')
-  writeFileSync(file, content)
-  git('add', '--', path, file)
-  console.log(git('commit', '-m', message, '--', path, file))
-  git('tag', tag)
+  // Same bumpp workflow as Soybean, with single-package files and local-only publication.
+  await versionBump({
+    files: [path],
+    release: tag.slice(1),
+    currentVersion: pkg.version,
+    execute: () => {
+      writeFileSync(file, content)
+      git('add', '--', file)
+    },
+    all: true,
+    tag: true,
+    commit: 'chore(projects): release v%s',
+    confirm: false,
+    push: false,
+    install: false,
+    ignoreScripts: true,
+  })
 }

@@ -46,5 +46,7 @@ export function getTabRoutes(routes: AuthRoute.Route[]) {
 }
 
 export function clearTabRoutes() {
-  useLayout.getState().setPaths([])
+  const layout = useLayout.getState()
+  layout.setPaths([])
+  layout.setDrawerOpen(false)
 }

@@ -69,6 +69,12 @@ export const builtinRoutes: AuthRoute.Route[] = [
   {
     name: 'constant-page',
     path: '/constant-page',
-    meta: { title: '固定页面', constant: true, hideInMenu: true, singleLayout: 'blank' },
+    meta: {
+      title: '固定页面',
+      i18nKey: 'route.constant-page',
+      constant: true,
+      hideInMenu: true,
+      singleLayout: 'blank',
+    },
   },
 ]

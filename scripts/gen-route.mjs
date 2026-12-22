@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { createServer } from 'vite'
+import { writeRouteTypes } from './route-types.mjs'
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -42,9 +43,13 @@ const server = await createServer({
   server: { middlewareMode: true, watch: null, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
 })
+let routeDefinitions
+let builtinDefinitions
 try {
   const { allRoutes } = await server.ssrLoadModule('/src/layouts/route-meta.ts')
   const { builtinRoutes } = await server.ssrLoadModule('/src/router/routes/builtin.ts')
+  routeDefinitions = allRoutes
+  builtinDefinitions = builtinRoutes
   if (
     [...allRoutes, ...builtinRoutes].some(
       (route) => route.name === name || shape(route.path) === shape(path),
@@ -81,4 +86,5 @@ if (!values['dry-run']) {
     await unlink(pagePath)
     throw error
   }
+  await writeRouteTypes([...routeDefinitions, config], builtinDefinitions)
 }

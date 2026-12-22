@@ -4,9 +4,15 @@ import { loadEnv } from 'vite'
 const flag = z.enum(['Y', 'N'])
 const schema = z.object({
   VITE_ICON_PREFIX: z.string(),
+  VITE_ICONIFY_URL: z.string().optional(),
   VITE_ICON_LOCAL_PREFIX: z.string(),
   VITE_AUTH_ROUTE_MODE: z.enum(['static', 'dynamic']),
   VITE_SERVICE_SUCCESS_CODE: z.string(),
+  VITE_SERVICE_TIMEOUT_MS: z
+    .string()
+    .regex(/^[1-9]\d*$/)
+    .refine((value) => Number(value) <= 2_147_483_647),
+  VITE_SERVICE_SILENT_CODES: z.string(),
   VITE_SERVICE_LOGOUT_CODES: z.string(),
   VITE_SERVICE_MODAL_LOGOUT_CODES: z.string(),
   VITE_SERVICE_EXPIRED_TOKEN_CODES: z.string(),
@@ -15,6 +21,7 @@ const schema = z.object({
   VITE_AUTOMATICALLY_DETECT_UPDATE: flag,
   VITE_BASE_URL: z.string().startsWith('/').endsWith('/'),
   VITE_APP_TITLE: z.string().min(1),
+  VITE_APP_NAME: z.string().min(1),
   VITE_APP_TITLE_EN: z.string().min(1),
   VITE_APP_DESC: z.string(),
   VITE_ROUTER_HISTORY_MODE: z.enum(['history', 'hash', 'memory']),
@@ -27,6 +34,11 @@ const schema = z.object({
   VITE_HTTP_PROXY: flag,
   VITE_PROXY_LOG: flag,
   VITE_SOURCE_MAP: flag,
+  VITE_TEMPLATE_PREVIEW: flag,
+  VITE_MOCK_ENABLED: flag,
+  VITE_LOGIN_IMAGE_CAPTCHA: flag,
+  VITE_LOGIN_TERMS_URL: z.string().optional(),
+  VITE_LOGIN_PRIVACY_URL: z.string().optional(),
 })
 
 export type TemplateEnv = Readonly<z.infer<typeof schema>>

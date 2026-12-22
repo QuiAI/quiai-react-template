@@ -4,7 +4,7 @@ import { Languages, Maximize, Minimize, Search, Sun, Moon, X, MonitorCog } from 
 import { toast } from 'sonner'
 import { useThemeConfig, useDarkMode } from './preferences'
 import { switchScheme } from './theme-transition'
-import type { ThemePage } from './navigation'
+import { menuLeaves, menuPath, type ThemePage } from './navigation'
 import { UserAvatar } from './user-avatar'
 
 interface ToolsProps {
@@ -35,9 +35,14 @@ export function HeaderTools({
   const [full, setFull] = useState(false)
   const [search, setSearch] = useState(false)
   const [q, setQ] = useState('')
+  const [selected, setSelected] = useState(0)
   const zh = locale === 'zh'
   const text = zh ? '全局搜索' : 'Search'
-  const matches = pages.filter((item) => item.label.toLowerCase().includes(q.trim().toLowerCase()))
+  const matches = menuLeaves(pages).filter((item) =>
+    menuPath(pages, item.id).some((parent) =>
+      parent.label.toLowerCase().includes(q.trim().toLowerCase()),
+    ),
+  )
   const screen = full ? (zh ? '退出全屏' : 'Exit fullscreen') : zh ? '全屏' : 'Fullscreen'
   const Screen = full ? Minimize : Maximize
   const Mode = themeScheme === 'auto' ? MonitorCog : dark ? Moon : Sun
@@ -59,6 +64,7 @@ export function HeaderTools({
   function select(id: string) {
     setSearch(false)
     setQ('')
+    setSelected(0)
     go(id)
   }
   async function fullscreen() {
@@ -81,6 +87,7 @@ export function HeaderTools({
           onOpenChange={(v) => {
             setSearch(v)
             setQ('')
+            setSelected(0)
           }}
         >
           <Dialog.Trigger className="soy-tool" aria-label={text} title={text}>
@@ -100,25 +107,40 @@ export function HeaderTools({
                   placeholder={text}
                   className="min-w-0 flex-1 outline-none!"
                   value={q}
-                  onChange={(e) => setQ(e.target.value)}
+                  onChange={(e) => {
+                    setQ(e.target.value)
+                    setSelected(0)
+                  }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && matches[0]) select(matches[0].id)
+                    if (e.key === 'Enter' && matches[selected]) select(matches[selected].id)
+                    if (e.key === 'ArrowDown') {
+                      e.preventDefault()
+                      setSelected((index) => Math.min(index + 1, Math.max(0, matches.length - 1)))
+                    }
+                    if (e.key === 'ArrowUp') {
+                      e.preventDefault()
+                      setSelected((index) => Math.max(0, index - 1))
+                    }
                   }}
                 />
                 <Dialog.Close aria-label={zh ? '关闭' : 'Close'}>
                   <X size={16} />
                 </Dialog.Close>
               </div>
-              {matches.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => select(item.id)}
-                  className="mt-2 flex w-full items-center gap-2 rounded-md p-3 hover:bg-primary/10 hover:text-primary [&_svg]:size-4"
-                >
-                  {item.icon}
-                  {item.label}
-                </button>
-              ))}
+              <div className="max-h-[50vh] overflow-y-auto">
+                {matches.map((item, index) => (
+                  <button
+                    key={item.id}
+                    onClick={() => select(item.id)}
+                    className={`mt-2 flex w-full items-center gap-2 rounded-md p-3 hover:bg-primary/10 hover:text-primary [&_svg]:size-4 ${index === selected ? 'bg-primary/10 text-primary' : ''}`}
+                  >
+                    {item.icon}
+                    {menuPath(pages, item.id)
+                      .map((parent) => parent.label)
+                      .join(' / ')}
+                  </button>
+                ))}
+              </div>
               {!matches.length && (
                 <p className="py-5 text-center text-muted-foreground">
                   {zh ? '暂无搜索结果' : 'No results'}

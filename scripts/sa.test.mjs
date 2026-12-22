@@ -118,7 +118,7 @@ await test('release previews, checks a clean tree, updates the manifest and tags
   run(['release', '--version', 'minor'])
   assert.equal(JSON.parse(read('package.json')).version, '1.1.0')
   assert.equal(git('log', '-1', '--format=%s'), 'chore(projects): release v1.1.0')
-  assert.equal(git('rev-parse', 'HEAD'), git('rev-parse', 'refs/tags/v1.1.0'))
+  assert.equal(git('rev-parse', 'HEAD'), git('rev-parse', 'refs/tags/v1.1.0^{}'))
   assert.equal(git('status', '--porcelain'), '')
   const notes = run(['changelog', '--stdout'])
   assert.match(notes, /Breaking Changes/)
@@ -166,7 +166,7 @@ await test('rejects unsafe command options, invalid refs and versions before wri
     run(args, { fails: true })
   assert.match(
     run(['update-pkg', '--dry-run']),
-    /pnpm update --latest --recursive --ignore-scripts/,
+    /npm-check-updates --deep -u --install never --packageManager pnpm/,
   )
   assert.equal(exists('marker'), false)
   assert.equal(git('status', '--porcelain'), '')

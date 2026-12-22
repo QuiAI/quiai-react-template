@@ -15,7 +15,8 @@ import {
   ServiceErrorPage,
   ConstantPage,
 } from '@/router/routes/builtin-views'
-import { routeFor } from '@/layouts/route-meta'
+import { isExternalHref, routeFor } from '@/layouts/route-meta'
+import { Loading } from '@/components/loading'
 import { registered, views } from '@/router/routes'
 import { useRouteStore } from '@/store/modules/route'
 import { requireAccess } from '@/router/guard/route'
@@ -35,6 +36,18 @@ function routedView(name: string) {
   return function RoutedView() {
     const route = useRouteStore((s) => s.routes.find((item) => item.name === name))
     const View = views[name]
+    if (route && isExternalHref(route.meta.href)) {
+      return (
+        <a
+          className="self-center rounded-md bg-primary px-4 py-2 text-primary-foreground"
+          href={route.meta.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {route.meta.title}
+        </a>
+      )
+    }
     return route && (!route.meta.keepAlive || route.meta.singleLayout === 'blank') && View ? (
       <View />
     ) : null
@@ -43,7 +56,7 @@ function routedView(name: string) {
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  beforeLoad: ({ location }) => requireAccess('home', location.pathname + location.searchStr),
+  beforeLoad: ({ location }) => requireAccess('home', location.href),
   component: routedView('home'),
 })
 
@@ -56,7 +69,7 @@ const modules = registered
     createRoute({
       getParentRoute: () => rootRoute,
       path,
-      beforeLoad: ({ location }) => requireAccess(name, location.pathname + location.searchStr),
+      beforeLoad: ({ location }) => requireAccess(name, location.href),
       component: routedView(name),
     }),
   )
@@ -84,8 +97,7 @@ const exceptions = [
 const iframeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/iframe-page/$url',
-  beforeLoad: ({ location }) =>
-    requireAccess('iframe-page', location.pathname + location.searchStr),
+  beforeLoad: ({ location }) => requireAccess('iframe-page', location.href),
   component: routedView('iframe-page'),
 })
 const loginAlias = createRoute({
@@ -103,7 +115,7 @@ const loginAlias = createRoute({
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login/$module',
-  beforeLoad: ({ location }) => requireAccess('login', location.pathname + location.searchStr),
+  beforeLoad: ({ location }) => requireAccess('login', location.href),
   component: routedView('login'),
 })
 const fallback = createRoute({
@@ -135,6 +147,7 @@ export const router = createRouter({
   history,
   basepath: mode === 'history' ? import.meta.env.BASE_URL : '/',
   defaultViewTransition: true,
+  defaultPendingComponent: () => <Loading className="min-h-40 flex-1" />,
 })
 declare module '@tanstack/react-router' {
   interface Register {

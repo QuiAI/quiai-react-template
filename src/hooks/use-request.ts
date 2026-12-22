@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { flatRequest, type RequestSender } from '@/service/request/flat'
+import { useOnline } from './use-online'
 
 /** queryKey 应包含所有请求参数。同一 key 的调用共享缓存、在途请求和取消操作。 */
 export function useRequest<T>(
@@ -8,6 +9,7 @@ export function useRequest<T>(
   { enabled = true, auth = true, id }: { enabled?: boolean; auth?: boolean; id?: string } = {},
 ) {
   const client = useQueryClient()
+  const network = useOnline()
   const query = useQuery({
     queryKey,
     enabled,
@@ -23,6 +25,7 @@ export function useRequest<T>(
     data: query.error ? null : (query.data ?? null),
     error: query.error,
     loading: query.isFetching,
+    network,
     refetch: query.refetch,
     cancel: () => client.cancelQueries({ queryKey, exact: true }),
   }

@@ -37,6 +37,11 @@ export function createFormRules(locale: I18nType.LangType = 'zh-CN') {
         (value) => value === pwd,
         $t('form.confirmPwd.invalid', locale),
       ),
+    createImgCodeRule: (code: string) =>
+      required($t('form.code.required', locale)).refine(
+        (value) => value === code,
+        $t('form.code.invalid', locale),
+      ),
   }
 }
 export function useFormRules() {

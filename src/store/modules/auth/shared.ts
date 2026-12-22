@@ -13,8 +13,7 @@ let rotating = false
 useAuthStore.subscribe((state, previous) => {
   if (
     rotating ||
-    (state.token === previous.token &&
-      (state.token || state.permissions.length === previous.permissions.length))
+    (state.token === previous.token && (state.token || state.preview === previous.preview))
   )
     return
   useAccount.setState({ userInfo: null, generation: generation() + 1 })
@@ -25,7 +24,7 @@ export function rotateToken(tokens: Api.Auth.LoginToken) {
   rotating = true
   try {
     const auth = useAuthStore.getState()
-    auth.setSession(tokens.token, auth.permissions)
+    auth.setSession(tokens.token, auth.permissions, auth.roles)
     localStg.set('refreshToken', tokens.refreshToken)
   } finally {
     rotating = false

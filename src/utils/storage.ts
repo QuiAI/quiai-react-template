@@ -1,35 +1,62 @@
 import { createStore } from 'zustand/vanilla'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { createIndexedDB } from './storage/indexed-db'
+import localForage from 'localforage'
+import { Crypto } from './crypto'
 
 // 每个命名空间独立持久化。clear 只清除当前模板的键。
 export function createStorage<T extends object>(type: 'local' | 'session', prefix: string) {
-  type State = { values: Partial<T> }
+  type State = { values: Partial<T>; expires: Partial<Record<keyof T, number>> }
   const store = createStore<State>()(
-    persist(() => ({ values: {} }), {
+    persist(() => ({ values: {}, expires: {} }), {
       name: prefix + type,
-      ...(type === 'session' ? { storage: createJSONStorage<State>(() => sessionStorage) } : {}),
+      storage: createJSONStorage<State>(() => (type === 'session' ? sessionStorage : localStorage)),
     }),
   )
+  const remove = (key: keyof T) =>
+    store.setState(({ values, expires }) => {
+      const nextValues = { ...values }
+      const nextExpires = { ...expires }
+      delete nextValues[key]
+      delete nextExpires[key]
+      return { values: nextValues, expires: nextExpires }
+    })
+  const expired = (key: keyof T) => {
+    const deadline = store.getState().expires[key]
+    return deadline !== undefined && deadline <= Date.now()
+  }
   return {
     rehydrate: () => store.persist?.rehydrate(),
     get<K extends keyof T>(key: K): T[K] | null {
       const { values } = store.getState()
+      if (expired(key)) {
+        remove(key)
+        return null
+      }
       return Object.hasOwn(values, key) ? (values[key] ?? null) : null
     },
-    set<K extends keyof T>(key: K, value: T[K]) {
-      store.setState(({ values }) => ({ values: { ...values, [key]: value } }))
+    /** Expiration in seconds. null keeps the value indefinitely. */
+    set<K extends keyof T>(
+      key: K,
+      value: T[K],
+      expire: number | null = type === 'local' ? 7 * 24 * 60 * 60 : null,
+    ) {
+      if (expire !== null && (!Number.isFinite(expire) || expire < 0))
+        throw new RangeError('Invalid cache expiration')
+      store.setState(({ values, expires }) => {
+        const next = { ...expires }
+        if (expire === null) delete next[key]
+        else next[key] = Date.now() + expire * 1000
+        return { values: { ...values, [key]: value }, expires: next }
+      })
     },
-    remove(key: keyof T) {
-      const values = { ...store.getState().values }
-      delete values[key]
-      store.setState({ values })
-    },
+    remove,
     keys() {
+      const keys = Object.keys(store.getState().values) as (keyof T)[]
+      for (const key of keys) if (expired(key)) remove(key)
       return Object.keys(store.getState().values) as (keyof T)[]
     },
     clear() {
-      store.setState({ values: {} })
+      store.setState({ values: {}, expires: {} })
     },
   }
 }
@@ -37,90 +64,105 @@ const prefix = import.meta.env.VITE_STORAGE_PREFIX
 export const localStg = createStorage<StorageType.Local>('local', prefix)
 export const sessionStg = createStorage<StorageType.Session>('session', prefix)
 
+/** Optional encrypted browser storage. Supply the key from the host; no shared hard-coded secret. */
+export function createEncryptedStorage<T extends object>(
+  type: 'local' | 'session',
+  namespace: string,
+  secret: string,
+) {
+  const storage = createStorage<{ [K in keyof T]: string }>(type, namespace)
+  const crypto = new Crypto<{ value: T[keyof T] }>(secret)
+  return {
+    async get<K extends keyof T>(key: K): Promise<T[K] | null> {
+      const encrypted = storage.get(key)
+      if (!encrypted) return null
+      const result = await crypto.decrypt(encrypted)
+      return result ? (result.value as T[K]) : null
+    },
+    async set<K extends keyof T>(key: K, value: T[K], expire?: number | null) {
+      storage.set(key, await crypto.encrypt({ value }), expire)
+    },
+    remove: storage.remove,
+    clear: () => storage.clear(),
+    keys: () => storage.keys(),
+  }
+}
+
 type LocalforageDriver = 'local' | 'indexedDB' | 'webSQL'
-type Callback<V> = (error: unknown, value: V) => void
-type Done = (error: unknown) => void
+
+type LocalForage<T extends object> = Omit<
+  typeof localForage,
+  'getItem' | 'setItem' | 'removeItem'
+> & {
+  getItem<K extends Extract<keyof T, string>>(
+    key: K,
+    callback?: (error: unknown, value: T[K] | null) => void,
+  ): Promise<T[K] | null>
+  setItem<K extends Extract<keyof T, string>>(
+    key: K,
+    value: T[K],
+    callback?: (error: unknown, value: T[K]) => void,
+  ): Promise<T[K]>
+  removeItem(key: Extract<keyof T, string>, callback?: (error: unknown) => void): Promise<void>
+}
+
+// Preserve the existing database name and store, including data previously written by IndexedDB.
+const migrations = new Map<string, Promise<void>>()
 
 export function createLocalforage<T extends object>(driver: LocalforageDriver, name = '') {
-  if (driver === 'webSQL') throw new Error('WebSQL is not supported')
-  type Key = Extract<keyof T, string>
+  const drivers: Record<LocalforageDriver, string> = {
+    local: localForage.LOCALSTORAGE,
+    indexedDB: localForage.INDEXEDDB,
+    webSQL: localForage.WEBSQL,
+  }
   const namespace = prefix + 'async_' + name
-  const storage =
-    driver === 'indexedDB'
-      ? createIndexedDB<T>(namespace)
-      : createStorage<Pick<T, Key>>('local', namespace)
+  const instance = localForage.createInstance({ name: namespace, driver: drivers[driver] })
+  if (driver !== 'local') return instance as LocalForage<T>
 
-  function execute<V>(operation: () => V | Promise<V>, callback?: Callback<V>) {
-    const promise = Promise.resolve().then(() => {
-      // Zustand 的 local 驱动同步恢复数据，与本次读写放在同一轮，避免同名实例互相覆盖。
-      if ('rehydrate' in storage) void storage.rehydrate()
-      return operation()
-    })
-    if (callback) {
-      void promise.then(
-        (value) => callback(null, value),
-        (error) => callback(error, undefined as V),
-      )
-    }
-    return promise
-  }
-
-  return {
-    driver: () => driver,
-    supports(type: LocalforageDriver) {
-      return type === 'local' || (type === 'indexedDB' && Boolean(globalThis.indexedDB))
-    },
-    ready(callback?: Done) {
-      return execute(async () => {
-        if ('ready' in storage) await storage.ready()
-      }, callback)
-    },
-    getItem<K extends Key>(key: K, callback?: Callback<T[K] | null>) {
-      return execute<T[K] | null>(() => storage.get(key), callback)
-    },
-    setItem<K extends Key>(key: K, value: T[K], callback?: Callback<T[K]>) {
-      return execute(async () => {
-        await storage.set(key, value)
-        return value
-      }, callback)
-    },
-    removeItem(key: Key, callback?: Done) {
-      return execute(async () => {
-        await storage.remove(key)
-      }, callback)
-    },
-    clear(callback?: Done) {
-      return execute(async () => {
-        await storage.clear()
-      }, callback)
-    },
-    keys(callback?: Callback<Key[]>) {
-      return execute(storage.keys, callback)
-    },
-    key(index: number, callback?: Callback<Key | null>) {
-      return execute(async () => (await storage.keys())[index] ?? null, callback)
-    },
-    length(callback?: Callback<number>) {
-      return execute(
-        () => ('length' in storage ? storage.length() : storage.keys().length),
-        callback,
-      )
-    },
-    iterate<R>(
-      iterator: (value: T[Key], key: Key, iterationNumber: number) => R | undefined,
-      callback?: Callback<R | undefined>,
-    ) {
-      return execute(async () => {
-        if ('iterate' in storage) return storage.iterate(iterator)
-        let index = 0
-        for (const key of storage.keys()) {
-          const value = storage.get(key)
-          const result = iterator(value as T[Key], key, ++index)
-          if (result !== undefined) return result
+  // Migrate the earlier Zustand-backed local cache before its first operation.
+  const legacy = createStorage<T>('local', namespace)
+  const keys = legacy.keys()
+  if (!keys.length && !migrations.has(namespace)) return instance as LocalForage<T>
+  function migrate() {
+    let pending = migrations.get(namespace)
+    if (!pending) {
+      pending = (async () => {
+        await instance.ready()
+        for (const key of keys) {
+          const value = legacy.get(key)
+          if (value !== null && (await instance.getItem(String(key))) === null) {
+            await instance.setItem(String(key), value)
+          }
         }
-      }, callback)
-    },
+        legacy.clear()
+      })().catch((error) => {
+        migrations.delete(namespace)
+        throw error
+      })
+      migrations.set(namespace, pending)
+    }
+    return pending
   }
+  const operations = new Set([
+    'ready',
+    'getItem',
+    'setItem',
+    'removeItem',
+    'clear',
+    'keys',
+    'key',
+    'length',
+    'iterate',
+    'dropInstance',
+  ])
+  return new Proxy(instance, {
+    get(target, property, receiver) {
+      const value = Reflect.get(target, property, receiver)
+      if (typeof value !== 'function') return value
+      if (!operations.has(String(property))) return value.bind(target)
+      return (...args: unknown[]) => migrate().then(() => Reflect.apply(value, target, args))
+    },
+  }) as LocalForage<T>
 }
 
 export const localforage = createLocalforage<StorageType.Local>('local')

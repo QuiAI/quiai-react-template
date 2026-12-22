@@ -25,7 +25,10 @@ function filterAuthRouteByRoles(route: AuthRoute.Route, roles: string[]): AuthRo
   const isEmptyRoles = !routeRoles.length
 
   // if the user's role is included in the route's "roles", then it is allowed to access
-  const hasPermission = routeRoles.some((role) => roles.includes(role))
+  const hasPermission = routeRoles.some(
+    (role) =>
+      roles.includes(role) || (!route.meta.roles && roles.includes('R_' + role.toUpperCase())),
+  )
 
   const filterRoute = { ...route }
 
@@ -86,9 +89,12 @@ function filterRouteByDev(route: AuthRoute.Route): AuthRoute.Route[] {
 
 export function createStaticRoutes(routes: AuthRoute.Route[]) {
   const sorted = sortRoutes(filterRoutesByDev(routes))
+  const isConstant = (route: AuthRoute.Route) =>
+    route.meta.constant ||
+    (route.meta.requiresAuth === false && !(route.meta.roles ?? route.meta.permissions)?.length)
   return {
-    constantRoutes: sorted.filter((route) => route.meta.constant),
-    authRoutes: sorted.filter((route) => !route.meta.constant),
+    constantRoutes: sorted.filter(isConstant),
+    authRoutes: sorted.filter((route) => !isConstant(route)),
   }
 }
 

@@ -40,11 +40,11 @@ export function AdminLayout({
   const vertical = mode === 'vertical'
   const wrapper = s.layout.scrollMode === 'wrapper'
   const fixedTop = !wrapper || s.fixedHeaderAndTab
-  const mixed = [
-    'vertical-mix',
-    'vertical-hybrid-header-first',
-    'top-hybrid-sidebar-first',
-  ].includes(s.layout.mode)
+  const mixed =
+    !mobile &&
+    ['vertical-mix', 'vertical-hybrid-header-first', 'top-hybrid-sidebar-first'].includes(
+      s.layout.mode,
+    )
   const childWidth =
     mixed && pinMenu && s.layout.mode !== 'top-hybrid-sidebar-first' ? s.sider.mixChildMenuWidth : 0
   const siderWidth = (mixed ? s.sider.mixWidth : s.sider.width) + childWidth

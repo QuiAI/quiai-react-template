@@ -70,19 +70,10 @@ export async function gitCommit({ type, scope, description, breaking, dryRun, zh
   console.log(dryRun ? message : git('commit', '-m', message))
 }
 
-const ignores = [
-  /^Merge (?:pull request|branch |tag |remote-tracking branch|.+ into )/,
-  /^[Rr]evert /,
-  /^(?:amend|fixup|squash)!/,
-  /^Merged (?:.+ (?:in|into) |PR .+: )/,
-  /^Automatic merge/,
-  /^Auto-merged .+ into /,
-]
-
-export function gitCommitVerify({ file, zh }) {
+export function gitCommitVerify({ file, zh, config }) {
   const path = file ?? git('rev-parse', '--git-path', 'COMMIT_EDITMSG')
   const [subject] = readFileSync(path, 'utf8').trim().split(/\r?\n/)
-  if (ignores.some((pattern) => pattern.test(subject))) return
+  if (config.gitCommitVerifyIgnores.some((pattern) => pattern.test(subject))) return
   if (!/^[a-z]+(?:-[a-z]+)*(?:\([^)]+\))?!?: \S/i.test(subject)) {
     throw new Error(
       zh

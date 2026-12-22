@@ -8,10 +8,12 @@ export function LayoutContent({
   tabs,
   active,
   versions,
+  reloading,
 }: {
   tabs: App.Global.Tab[]
   active: string
   versions: Record<string, number>
+  reloading: ReadonlySet<string>
 }) {
   const routes = useRouteStore((s) => s.routes)
   const cached = new Set(
@@ -23,7 +25,7 @@ export function LayoutContent({
   return (
     <>
       {tabs
-        .filter((tab) => cached.has(tab.routeKey))
+        .filter((tab) => cached.has(tab.routeKey) && !reloading.has(tab.id))
         .map((tab) => {
           const View = views[tab.routeKey]
           return View ? (
@@ -32,9 +34,11 @@ export function LayoutContent({
             </Activity>
           ) : null
         })}
-      <Fragment key={key(active)}>
-        <Outlet />
-      </Fragment>
+      {!reloading.has(active) && (
+        <Fragment key={key(active)}>
+          <Outlet />
+        </Fragment>
+      )}
     </>
   )
 }

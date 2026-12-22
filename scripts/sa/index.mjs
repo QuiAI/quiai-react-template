@@ -3,6 +3,9 @@ import { parseArgs } from 'node:util'
 import { changelog } from './changelog.mjs'
 import { gitCommit, gitCommitVerify } from './commit.mjs'
 import { release } from './release.mjs'
+import { loadCliOptions } from './config.mjs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 
 const string = { type: 'string' }
 const boolean = { type: 'boolean' }
@@ -17,15 +20,18 @@ const commands = new Map([
   ['update-pkg', [updatePkg, {}]],
 ])
 
-function updatePkg({ dryRun }) {
-  const args = ['update', '--latest', '--recursive', '--ignore-scripts']
-  if (dryRun) return console.log('pnpm', ...args)
+function updatePkg({ dryRun, config }) {
+  const args = [...config.ncuCommandArgs, '--install', 'never', '--packageManager', 'pnpm']
+  if (dryRun) return console.log('npm-check-updates', ...args)
+  const require = createRequire(import.meta.url)
+  const cli = join(dirname(require.resolve('npm-check-updates')), 'cli.js')
+  execFileSync(process.execPath, [cli, ...args], { stdio: 'inherit' })
+  const install = ['install', '--ignore-scripts']
   try {
-    execFileSync('pnpm', args, { stdio: 'inherit' })
+    execFileSync('pnpm', install, { stdio: 'inherit' })
   } catch (error) {
     if (process.platform !== 'win32' || error.code !== 'ENOENT') throw error
-    // Windows Corepack installations can provide only a .cmd shim. All arguments are constants.
-    execFileSync('cmd.exe', ['/d', '/c', 'pnpm.cmd', ...args], { stdio: 'inherit' })
+    execFileSync('cmd.exe', ['/d', '/c', 'pnpm.cmd', ...install], { stdio: 'inherit' })
   }
 }
 
@@ -48,7 +54,8 @@ async function main([command, ...args]) {
   // Node parses the upstream "-l=zh-cn" shorthand as "=zh-cn".
   const lang = values.lang?.replace(/^=/, '') ?? 'en-us'
   if (!['en-us', 'zh-cn'].includes(lang)) throw new Error('Expected en-us or zh-cn')
-  await run({ ...values, zh: lang === 'zh-cn', dryRun: values['dry-run'] })
+  const config = await loadCliOptions()
+  await run({ ...values, zh: lang === 'zh-cn', dryRun: values['dry-run'], config })
 }
 
 try {

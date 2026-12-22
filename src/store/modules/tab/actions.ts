@@ -1,6 +1,6 @@
 import { useRouter } from '@tanstack/react-router'
 import { useLayout } from '@/layouts/preferences'
-import { useRouterPush } from '@/hooks/common/router'
+import { navigateHref, useRouterPush } from '@/hooks/common/router'
 import { useTabs } from './index'
 import { updateTab } from './overrides'
 
@@ -14,8 +14,7 @@ export function useTabActions() {
   }
 
   async function switchRouteByTab(tab: App.Global.Tab) {
-    const [path, search] = tab.fullPath.split('?')
-    await router.navigate({ to: path!, search: router.options.parseSearch!(search ?? '') })
+    await navigateHref(router, tab.fullPath)
   }
 
   async function close(matches: (tab: App.Global.Tab, index: number) => boolean) {

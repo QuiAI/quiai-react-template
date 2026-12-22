@@ -11,6 +11,7 @@ export function transformAuthRouteToMenu(routes: AuthRoute.Route[]): App.GlobalM
       i18nTitle: meta.i18nKey ?? meta.i18nTitle,
       icon: meta.icon,
       localIcon: meta.localIcon,
+      iconFontSize: meta.iconFontSize,
       children: children?.length ? transformAuthRouteToMenu(children) : undefined,
     }))
 }

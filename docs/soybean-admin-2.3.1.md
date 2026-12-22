@@ -22,7 +22,7 @@
 
 ## 连接项目
 
-- 默认 `VITE_AUTH_ROUTE_MODE=static`。新环境保留 SDK 的首页预览权限，只显示空白首页。业务路由只保留首页，入口为 `src/features/home/page.tsx`。`/home` 是 `/` 的别名，访问被拒绝时跳转 `/403`。
+- 默认 `VITE_AUTH_ROUTE_MODE=static`。开发环境通过 `VITE_TEMPLATE_PREVIEW=Y` 开放独立的空白首页预览。业务权限只由真实用户会话提供。业务路由只保留首页，入口为 `src/features/home/page.tsx`。`/home` 是 `/` 的别名，访问被拒绝时跳转 `/403`。
 - `pnpm gen-route reports_detail` 生成 `src/features/reports/detail/page.tsx` 和 `src/router/modules/reports_detail.ts`。在路由元信息中配置 `roles`、`constant`、`hideInMenu`、`keepAlive`、`multiTab` 或 `fixedIndexInTab`。`VITE_STATIC_SUPER_ROLE` 默认值为 `R_SUPER`，只在静态模式跳过角色筛选。按钮权限来自用户的 `buttons`。
 - 在应用已有登录入口调用 `useAuth().login(userName, password)`。登录依次请求 `POST /auth/login` 和 `GET /auth/getUserInfo`，续期请求 `POST /auth/refreshToken`。响应外层为 `{ code, msg, data }`，登录结果含 `token` 和 `refreshToken`，用户信息含 `userId`、`userName`、`roles` 和 `buttons`。短信服务由调用方传给 `useCaptcha(send)`。
 - 切换到 `dynamic` 后通过 `GET /route/getConstantRoutes` 加载公共路由，登录后另取 `GET /route/getUserRoutes`。后者返回 `{ home, routes }`，home 为路由名。后端的组件字符串不会被执行。另提供 `fetchIsRouteExist` 和 `fetchCustomBackendError`，按需调用。后端仍须对业务请求独立鉴权。
@@ -80,13 +80,34 @@ await routerPushByKey('_admin_reports_detail', { params: { id: 12 }, query: { it
 | 登录五种模块 | `/login/pwd-login`、`/login/code-login`、`/login/register`、`/login/reset-pwd`、`/login/bind-wechat` |
 | 2.3.1 iframe-page | `/iframe-page/:url`，HTTP(S) 内嵌及页签缓存 |
 
-密码登录接入已有 SDK 鉴权；验证码、注册、重置密码和微信绑定通过 `src/features/login/services.ts` 接入业务后端。原 thin 的模拟账号、演示多级菜单和固定页动画属于示例内容，按空白模板要求移除。
+密码登录、短信、验证码登录、注册、重置密码、微信绑定均通过 SDK 接入后端。`src/features/login/services.ts` 默认适配器对应 `src/typings/api/paths.d.ts` 的契约，业务项目可据真实服务调整。图片验证码开关为 `VITE_LOGIN_IMAGE_CAPTCHA=Y`，由服务端生成、验证 ID 与答案；注册协议链接通过 `VITE_LOGIN_TERMS_URL` 和 `VITE_LOGIN_PRIVACY_URL` 配置。原 thin 的模拟账号、演示多级菜单和固定页动画属于示例内容，按空白模板要求移除。
+
+## thin 通用基础能力
+
+| 迁移项 | React/TS 对应实现 |
+| --- | --- |
+| 多级菜单与混合布局 | route store 保留授权树与可执行路由表。Registry ThemeLayout 六模式消费同一树，支持递归菜单、下拉面包屑和全局搜索。 |
+| 路由辅助 | `layouts/route-meta.ts`、`hooks/common/router.ts`、`router/route-name.ts`。支持父级跳转、旧 `:param` 动态路径、外链、新浏览器标签、完整查询及 Hash。仅允许本地注册页面和 HTTP(S) 外链。 |
+| 权限与登录/网络拦截 | SDK 保存任意字符串按钮码与角色，`Can`、`useAuth`、`ActionGuard` 和 `useActionGuard` 提供 React 接口。开发预览与业务授权分离。 |
+| 请求配置与错误 | `constants/service.ts`、`service/request/errors.ts`。默认 60 秒超时，按 code 去重 3 秒，可通过 `VITE_SERVICE_SILENT_CODES` 静默指定业务码。会话过期支持确认弹窗。 |
+| 多服务与数据转换 | SDK `createApiClient` 和 `createServiceClient`，`service/request/transform.ts` 处理 JSON、URL 编码、multipart；`adapter.ts` 提供结果组合和可配置 envelope。 |
+| 页签和缓存 | Registry 保存横纵滚动位置与实际 URL，支持 Hash 锚点、按页签恢复和关闭清理；`createStorage` 的 local 值默认 7 天过期，`null` 为常驻。可选 `createEncryptedStorage` 使用显式密钥的异步 Web Crypto。 |
+| 通用 Hooks | `useOnline`、`useLoadingEmpty`、`useReload` 和 `createSharedContext`。Registry 发布可复用的网络、加载状态与重载 Hooks。 |
+| 应用状态 | `store/modules/app/index.ts` 提供全局重载、主题抽屉、折叠导航和混合菜单固定接口，和 Registry 同一状态源。启动和路由等待统一使用 Loading。 |
+| 图标及设备信息 | `composables/icon.ts`、`composables/system.ts`。支持本地 SVG、Lucide 动态图标和注册业务映射；UA 提供基础设备、系统及浏览器判断。 |
+| 纯 TS 基础工具 | `utils/{number,pattern,typeof}.ts` 和 `typings/utils.d.ts` 复用或适配 thin 的算法和类型。 |
+| 工程配置 | `build/utils/index.ts`、`pnpm gen-route-types`、`VITE_MOCK_ENABLED` 和 MSW worker、编辑器建议。 |
+
+保持 2.3.1 的主题定义和默认值。旧 thin 的四种布局、900px 最小宽度、头部反转色及顶部位置不作为默认主题回迁。图标支持 Iconify 的图标名称、本地 SVG 和 Lucide。MDI、Carbon 图标集按首字母分块离线加载，其他图标可通过 Iconify API 获取，配置 `VITE_ICONIFY_URL` 可使用自建 API。设备信息直接由 thin 使用的 UAParserJS 提供。
 
 ### 请求、缓存和颜色
 
+- 请求 URL 编码复用 qs.stringify，multipart 仍使用浏览器 FormData；附加服务环境变量使用 JSON5。
+- 主题配置和预设合并使用 defu。全局 appActions.reloadPage(duration) 默认延迟 300ms，页签刷新使用 500ms，期间仅卸载目标页。Vite 开发服务自动生成路由类型。
+
 - `flatRequest(send, { id })` 返回 `{ data, error, response }`。调用者将 `send(signal)` 中的 signal 传给 `fetchClient.GET` 或 `POST`。可按 ID 取消、全部取消，也可通过 `createFlatRequest()` 创建独立实例。取消某一请求不会中断其他请求共享的令牌续期。
 - `useRequest(queryKey, send)` 返回 data、error、loading、refetch 和 cancel。queryKey 应包含所有请求参数。
-- `createLocalforage<StorageType.Local>('indexedDB', 'reports')` 使用独立数据库。`localforage` 默认沿用 local 驱动。支持 Promise 和回调，提供 ready、driver、supports、getItem、setItem、removeItem、clear、keys、key、length 与 iterate。
+- `createLocalforage<StorageType.Local>('indexedDB', 'reports')` 使用独立数据库。`localforage` 默认沿用 local 驱动。直接使用 localForage 的完整异步 API 和独立实例，保留旧 IndexedDB 数据，并在首次访问时迁移旧 Zustand 异步缓存。通过 supports 检查浏览器支持的驱动。
 - `new Crypto<T>(secret)` 提供异步 encrypt 和 decrypt。Web Crypto 使用 PBKDF2 和 AES-GCM，密文以 `v1.` 开头。仅在安全上下文中使用，不能读取旧 CryptoJS 密文。请勿在客户端代码或 VITE 环境变量内放置服务端密钥。
 - `themeVars.colors.primary` 对应 `rgb(var(--primary-color))`。运行时会同步原版 RGB 通道变量和 Tailwind 主题变量。推荐算法的输入色可能位于非 500 档。按需引用 `@/utils/color` 获取更多调色工具。
 
@@ -99,7 +120,7 @@ await routerPushByKey('_admin_reports_detail', { params: { id: 12 }, query: { it
 | `pnpm commit:verify --file <文件>` | 校验已有提交信息，沿用宿主的 Git 钩子设置 |
 | `pnpm changelog --total --dry-run` | 预览按标签划分的全部变更。加 `-l=zh-cn` 使用中文，生成文件时分别写入 CHANGELOG.md 或 CHANGELOG.zh_CN.md |
 | `pnpm release --version patch --dry-run` | 预览发版。实际执行要求工作区干净，更新根包版本与日志，创建本地提交和标签，不推送 |
-| `pnpm upkg --dry-run` | 预览依赖升级。实际执行调用 pnpm update，跳过安装脚本 |
+| `pnpm upkg --dry-run` | 预览依赖升级。实际执行调用 npm-check-updates，通过 pnpm 更新锁文件，跳过安装脚本 |
 | `pnpm cleanup --dry-run` | 默认清理 dist 和 node_modules/.vite。可用 `--cleanupDir` 明确选择 dist、coverage、node_modules/.vite 或 node_modules，多个目标用逗号分隔。保留锁文件 |
 
 向 main 发起 PR 时，工作流用冻结锁文件安装依赖并运行 `pnpm verify`。推送匹配 `v*` 的版本标签后，发布工作流校验版本格式，提取对应提交范围的日志并创建 GitHub Release。仅发布任务具备写入权限。运行本地构建或预演不会触发远程发布。
@@ -107,5 +128,5 @@ await routerPushByKey('_admin_reports_detail', { params: { id: 12 }, query: { it
 ## 验收与边界
 
 - `pnpm test` 通过 Vite SSR 执行配置、业务码和续期、路由、颜色、存储、工具函数及请求测试，再通过 Node 测试在临时目录中验证脚本。实际服务仍需按项目接口联调。
-- 模板沿用 React、SDK 与 registry 的实现。未移植示例页面、Vue 专属插件、Naive UI、独立 Axios/Alova 客户端及其第三方插件 API。颜色工具覆盖原项目用到的接口，未打包完整的 colord。
-- 不支持 WebSQL、localForage 自定义驱动和旧版加密格式。提交与发版适用于单包模板，支持稳定版版本递增。保留当前仓库的检查配置、依赖白名单与锁文件，没有启用上游需要外部模型凭据和写权限的 PR Agent、OpenCode 工作流。
+- 模板沿用 React、SDK 与 registry 的实现。未移植示例页面、Vue 专属插件、Naive UI、独立 Axios/Alova 客户端及其第三方插件 API。色彩工具直接复用 2.3.1 的 packages/color 源码，并由 registry 与模板共享。
+- WebSQL 的可用性由浏览器和 localForage 决定。旧 CryptoJS 密文格式仍与 Web Crypto 不兼容。提交与发版适用于单包模板，使用 c12、bumpp、npm-check-updates 和上游 changelog 的版本校验。变更日志在本地生成，避免上游生成器查询提交作者的邮箱。QForge 已准入本轮基础库及相应类型和脚本依赖。

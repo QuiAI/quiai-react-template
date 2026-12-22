@@ -3,7 +3,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ErrorBoundary } from 'react-error-boundary'
-import { Toaster } from 'sonner'
+import { toast, Toaster } from 'sonner'
 import { ErrorFallback } from '@/components/ui/ErrorFallback'
 import { router } from '@/router'
 import { initTelemetry, telemetry } from '@/sdk'
@@ -13,6 +13,10 @@ import { initThemeSettings } from '@/store/modules/theme'
 import { useAccount, getToken } from '@/store/modules/auth/shared'
 import { useTabOverrides } from '@/store/modules/tab/overrides'
 import { clearTabRoutes } from '@/store/modules/tab/helpers'
+import { Loading } from '@/components/loading'
+import { SessionExpiredDialog } from '@/components/session-expired'
+import { $t } from '@/locales'
+import { useLayout } from '@/layouts/preferences'
 import '@/styles/globals.css'
 
 initTelemetry()
@@ -39,7 +43,16 @@ const unsubscribe = useAccount.subscribe((next, previous) => {
     (router.state.location.pathname === '/403' ||
       router.state.location.pathname.startsWith('/login/'))
   )
-    void redirectFromLogin(router)
+    void redirectFromLogin(router).then(() => {
+      if (getToken() && useAccount.getState().generation === next.generation) {
+        const locale = useLayout.getState().locale === 'zh' ? 'zh-CN' : 'en-US'
+        toast.success($t('page.login.common.loginSuccess', locale), {
+          description: $t('page.login.common.welcomeBack', locale, {
+            userName: next.userInfo?.userName ?? '',
+          }),
+        })
+      }
+    })
   else if (!getToken() || next.userInfo) void router.invalidate()
 })
 if (import.meta.hot)
@@ -49,9 +62,21 @@ if (import.meta.hot)
     unsubscribe()
   })
 
-const rootEl = document.getElementById('root')
-if (rootEl) {
-  createRoot(rootEl).render(
+async function bootstrap() {
+  const rootEl = document.getElementById('root')
+  if (!rootEl) return
+  const root = createRoot(rootEl)
+  root.render(<Loading className="min-h-dvh" />)
+  if (import.meta.env.DEV && import.meta.env.VITE_MOCK_ENABLED === 'Y') {
+    try {
+      const { startMocks } = await import('@/mocks/browser')
+      const stopMocks = await startMocks()
+      if (import.meta.hot) import.meta.hot.dispose(stopMocks)
+    } catch (error) {
+      telemetry.captureError(error, { operation: 'startMocks' })
+    }
+  }
+  root.render(
     <StrictMode>
       <ErrorBoundary
         FallbackComponent={ErrorFallback}
@@ -59,9 +84,11 @@ if (rootEl) {
       >
         <QueryClientProvider client={queryClient}>
           <RouterProvider router={router} />
+          <SessionExpiredDialog />
           <Toaster richColors position="top-right" />
         </QueryClientProvider>
       </ErrorBoundary>
     </StrictMode>,
   )
 }
+void bootstrap()

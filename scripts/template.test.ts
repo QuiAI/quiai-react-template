@@ -96,6 +96,11 @@ const env = {
   VITE_OTHER_SERVICE_BASE_URL: '{"files":"https://files.example.com"}',
 }
 assert.equal(createServiceConfig(env).other[0]?.key, 'files')
+assert.equal(
+  createServiceConfig({ ...env, VITE_OTHER_SERVICE_BASE_URL: "{ files: 'https://example.test', }" })
+    .other[0]?.key,
+  'files',
+)
 assert.deepEqual(getServiceBaseURL(env, true), {
   baseURL: '/proxy-default',
   otherBaseURL: { files: '/proxy-files' },

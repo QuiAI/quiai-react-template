@@ -1,10 +1,12 @@
+import JSON5 from 'json5'
+
 type ServiceEnv = Pick<
   ImportMetaEnv,
   'VITE_SERVICE_BASE_URL' | 'VITE_OTHER_SERVICE_BASE_URL' | 'VITE_API_BASE'
 >
 
 export function createServiceConfig(env: ServiceEnv) {
-  const services: unknown = JSON.parse(env.VITE_OTHER_SERVICE_BASE_URL || '{}')
+  const services: unknown = JSON5.parse(env.VITE_OTHER_SERVICE_BASE_URL || '{}')
   if (!services || typeof services !== 'object' || Array.isArray(services)) {
     throw new Error('VITE_OTHER_SERVICE_BASE_URL 应为 JSON 对象')
   }

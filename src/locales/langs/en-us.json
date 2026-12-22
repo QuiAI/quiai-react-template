@@ -224,6 +224,7 @@
     "500": "Server Error",
     "login": "Login",
     "iframe-page": "Iframe",
+    "constant-page": "Constant Page",
     "home": "Home"
   },
   "page": {

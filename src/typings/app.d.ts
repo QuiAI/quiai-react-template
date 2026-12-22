@@ -71,6 +71,7 @@ declare namespace App {
       i18nKey?: I18nType.I18nKey
       icon?: string
       localIcon?: string
+      iconFontSize?: number
     }
   }
 }

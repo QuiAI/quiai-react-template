@@ -9,7 +9,8 @@ export function getTabIdByRoute({ path, fullPath, query, meta }: App.Global.TabR
     if (value !== undefined) params.set(key, String(value))
   }
   params.sort()
-  return params.size ? path + '?' + params.toString() : path
+  const hash = fullPath?.split('#').slice(1).join('#')
+  return path + (params.size ? '?' + params.toString() : '') + (hash ? '#' + hash : '')
 }
 
 export function getTabByRoute(
@@ -26,6 +27,7 @@ export function getTabByRoute(
     i18nKey,
     icon: meta.icon ?? import.meta.env.VITE_MENU_ICON,
     localIcon: meta.localIcon,
+    iconFontSize: meta.iconFontSize,
     fixedIndex: meta.fixedIndexInTab ?? (meta.affix ? 0 : undefined),
   }
 }
@@ -33,13 +35,18 @@ export function getTabByRoute(
 export function getAllTabs(tabs: App.Global.Tab[], home?: App.Global.Tab) {
   if (!home) return []
   const unique = new Map(tabs.map((tab) => [tab.id, tab]))
+  const currentHome = unique.get(home.id) ?? home
   unique.delete(home.id)
   const rest = [...unique.values()]
   const fixed = sortBy(
     rest.filter((t) => t.fixedIndex != null),
     [(t) => t.fixedIndex!],
   )
-  return [home, ...fixed, ...rest.filter((t) => t.fixedIndex == null)]
+  return [
+    { ...currentHome, fixedIndex: home.fixedIndex },
+    ...fixed,
+    ...rest.filter((t) => t.fixedIndex == null),
+  ]
 }
 
 export function extractTabsByAllRoutes(
@@ -49,6 +56,12 @@ export function extractTabsByAllRoutes(
 ) {
   return paths.flatMap((fullPath) => {
     const route = routeFor(fullPath, routes)
-    return route ? [getTabByRoute({ ...route, fullPath }, locale)] : []
+    return route &&
+      route.meta.singleLayout !== 'blank' &&
+      !route.meta.href &&
+      (!route.children?.length || route.component === 'self') &&
+      !route.redirect
+      ? [getTabByRoute({ ...route, fullPath }, locale)]
+      : []
   })
 }
