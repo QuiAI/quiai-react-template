@@ -309,7 +309,7 @@ export function ThemeLayout({
           className={
             fullBleed
               ? 'flex min-w-0 grow flex-col bg-muted'
-              : 'flex min-w-0 grow flex-col bg-muted p-4'
+              : 'flex min-w-0 grow flex-col bg-muted p-2'
           }
         >
           {!reloading && <Fragment key={onPageRefresh ? 0 : version}>{children}</Fragment>}
