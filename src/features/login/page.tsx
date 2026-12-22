@@ -22,7 +22,7 @@ import { ServiceError, showRequestError } from '@/service/request/errors'
 import { Input } from '@/components/ui/input'
 
 const inputClass =
-  'h-10 min-w-0 w-full rounded-md border bg-background px-3 outline-none focus:border-primary'
+  'h-9 min-w-0 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring'
 
 function PasswordInput({
   name,
@@ -171,7 +171,7 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
             current
           />
           <div className="flex items-center justify-between text-sm">
-            <label className="flex items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
               <Checkbox
                 aria-label={$t('page.login.pwdLogin.rememberMe', lang)}
                 checked={remember}
@@ -181,7 +181,7 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
             </label>
             <button
               type="button"
-              className="text-primary"
+              className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
               onClick={() => void toggleLoginModule('reset-pwd')}
             >
               {$t('page.login.pwdLogin.forgetPassword', lang)}
@@ -276,38 +276,36 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
           policy={policy}
         />
       )}
-      <Button type="submit" disabled={busy} size="lg" className="rounded-full">
+      <Button type="submit" disabled={busy} size="lg" className="w-full">
         {busy && <Loading iconOnly />}
         {$t('common.confirm', lang)}
       </Button>
       {passwordLogin ? (
-        <div className="flex gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="flex-1"
-            onClick={() => void toggleLoginModule('code-login')}
-          >
-            {$t(loginModuleRecord['code-login'], lang)}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="flex-1"
-            onClick={() => void toggleLoginModule('register')}
-          >
-            {$t(loginModuleRecord.register, lang)}
-          </Button>
-        </div>
+        <>
+          <div className="relative flex items-center py-1">
+            <span className="h-px flex-1 bg-border" />
+            <span className="px-2 text-xs text-muted-foreground">{zh ? '其他方式' : 'OR'}</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void toggleLoginModule('code-login')}
+            >
+              {$t(loginModuleRecord['code-login'], lang)}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void toggleLoginModule('register')}
+            >
+              {$t(loginModuleRecord.register, lang)}
+            </Button>
+          </div>
+        </>
       ) : (
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => void toggleLoginModule('pwd-login')}
-        >
+        <Button type="button" variant="outline" onClick={() => void toggleLoginModule('pwd-login')}>
           {$t('page.login.common.back', lang)}
         </Button>
       )}
@@ -333,22 +331,26 @@ export default function LoginPage() {
   }, [lang, title])
 
   return (
-    <div className="relative grid min-h-dvh flex-1 place-items-center bg-muted p-4">
+    <div className="relative grid min-h-dvh flex-1 place-items-center bg-muted/40 p-6">
       <button
         type="button"
-        className="absolute top-6 left-6 rounded-md p-2 text-foreground hover:bg-accent"
+        className="absolute top-6 right-6 inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-xs transition-colors hover:bg-accent"
         aria-label={locale === 'zh' ? '切换主题' : 'Switch theme'}
         onClick={(event) =>
           switchScheme(dark ? 'light' : 'dark', { x: event.clientX, y: event.clientY })
         }
       >
-        {dark ? <Moon size={20} /> : <Sun size={20} />}
+        {dark ? <Moon className="size-4" /> : <Sun className="size-4" />}
       </button>
-      <section className="flex w-full max-w-sm flex-col gap-5 rounded-xl bg-card p-6 text-card-foreground shadow-sm">
-        <h1 className="text-center text-xl font-medium text-primary">{title}</h1>
-        <h2 className="text-base font-medium">{$t(loginModuleRecord[module], lang)}</h2>
-        <LoginForm key={module} module={module} lang={lang} />
-      </section>
+      <div className="flex w-full max-w-[380px] flex-col gap-6">
+        <div className="flex flex-col items-center gap-1.5 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+          <p className="text-sm text-muted-foreground">{$t(loginModuleRecord[module], lang)}</p>
+        </div>
+        <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xs">
+          <LoginForm key={module} module={module} lang={lang} />
+        </section>
+      </div>
     </div>
   )
 }

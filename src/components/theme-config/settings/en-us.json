@@ -45,6 +45,10 @@
         "name": "Compact Preset",
         "desc": "Compact layout preset for small screens"
       },
+      "inset": {
+        "name": "Sidebar Inset",
+        "desc": "Clean shadcn dashboard with muted canvas, no tabs, and 1px hairline borders"
+      },
       "azir": {
         "name": "Azir's Preset",
         "desc": "It is a cold and elegant preset that Azir likes"

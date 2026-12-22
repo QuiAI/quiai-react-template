@@ -1,18 +1,19 @@
 import React, { useEffect, useRef, useState, type ReactNode } from 'react'
-import RefreshUrl from '../icons/mdi-refresh.svg'
-import ArrowLeftToLineUrl from '../icons/mdi-format-horizontal-align-left.svg'
-import ArrowRightToLineUrl from '../icons/mdi-format-horizontal-align-right.svg'
-import { Maximize } from 'lucide-react'
-import MinusUrl from '../icons/ant-design-line-outlined.svg'
-import MoveHorizontalUrl from '../icons/ant-design-column-width-outlined.svg'
-import RotateCwUrl from '../icons/ant-design-reload-outlined.svg'
-import XUrl from '../icons/ant-design-close-outlined.svg'
+import {
+  ArrowLeftToLine,
+  ArrowRightToLine,
+  Maximize,
+  Minus,
+  MoveHorizontal,
+  RefreshCw,
+  RotateCw,
+  X,
+} from 'lucide-react'
 
 import { Loading } from '@/components/loading'
 import { cn } from '@/sdk/cn'
 import { useThemeConfig } from '../preferences'
 import './page-tabs.css'
-import { maskIcon } from '../mask-icon'
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -21,13 +22,7 @@ import {
 } from '@/components/ui/context-menu'
 import { Tooltip, TooltipTrigger, TooltipProvider, TooltipContent } from '@/components/ui/tooltip'
 
-const Refresh = maskIcon(RefreshUrl)
-const ArrowLeftToLine = maskIcon(ArrowLeftToLineUrl)
-const ArrowRightToLine = maskIcon(ArrowRightToLineUrl)
-const Minus = maskIcon(MinusUrl)
-const MoveHorizontal = maskIcon(MoveHorizontalUrl)
-const RotateCw = maskIcon(RotateCwUrl)
-const X = maskIcon(XUrl)
+const Refresh = RefreshCw
 
 interface PageTab {
   id: string

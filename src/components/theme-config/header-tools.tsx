@@ -110,7 +110,7 @@ export function HeaderTools({
           <DialogContent
             unstyled
             aria-describedby={undefined}
-            className="fixed top-[16vh] left-1/2 z-[9999] w-[540px] max-w-[92vw] -translate-x-1/2 rounded-lg bg-card p-4 shadow-xl"
+            className="fixed top-[16vh] left-1/2 z-[9999] w-[540px] max-w-[92vw] -translate-x-1/2 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg"
             overlayClassName="fixed inset-0 z-[9998] bg-black/30"
             showCloseButton={false}
           >
@@ -183,7 +183,7 @@ export function HeaderTools({
             unstyled
             positionerClassName="isolate z-[9900] outline-none"
             sideOffset={4}
-            className="z-[9900] rounded-md bg-card p-1 shadow-lg"
+            className="z-[9900] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
           >
             {(['zh', 'en'] as const).map((id) => (
               <DropdownMenuItem

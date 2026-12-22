@@ -67,7 +67,7 @@ export function UserAvatar({ userName, mobile, onLogin, onLogout, onUserCenter }
           ref={trigger}
           type="button"
           aria-label={zh ? `${userName} 的账户菜单` : `${userName}'s account menu`}
-          className="soy-tool ml-2 flex! w-auto! max-w-44 items-center gap-2 px-2 text-base font-medium"
+          className="soy-tool ml-2 flex! w-auto! max-w-44 items-center gap-2 px-2 text-sm font-medium"
         >
           <img src={avatarUrl} alt="" className="size-8 shrink-0 rounded-full" />
           {!mobile && <span className="truncate">{userName}</span>}
@@ -80,7 +80,7 @@ export function UserAvatar({ userName, mobile, onLogin, onLogout, onUserCenter }
           sideOffset={4}
           collisionPadding={8}
           finalFocus={() => !selection.current}
-          className="z-[9900] min-w-28 rounded-md bg-card p-1 text-card-foreground shadow-lg"
+          className="z-[9900] min-w-28 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
         >
           <DropdownMenuItem
             onClick={() => {
@@ -107,7 +107,7 @@ export function UserAvatar({ userName, mobile, onLogin, onLogout, onUserCenter }
       <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
         <DialogContent
           unstyled
-          className="fixed top-1/2 left-1/2 z-[9999] w-[calc(100%-2rem)] max-w-sm -translate-1/2 rounded-lg bg-card p-6 text-card-foreground shadow-xl"
+          className="fixed top-1/2 left-1/2 z-[9999] w-[calc(100%-2rem)] max-w-sm -translate-1/2 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
           finalFocus={trigger}
           overlayClassName="fixed inset-0 z-[9998] bg-black/30"
           showCloseButton={false}
@@ -133,7 +133,7 @@ export function UserAvatar({ userName, mobile, onLogin, onLogout, onUserCenter }
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent
           unstyled
-          className="fixed top-1/2 left-1/2 z-[9999] w-[calc(100%-2rem)] max-w-sm -translate-1/2 rounded-lg bg-card p-6 text-card-foreground shadow-xl"
+          className="fixed top-1/2 left-1/2 z-[9999] w-[calc(100%-2rem)] max-w-sm -translate-1/2 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
           finalFocus={trigger}
           overlayClassName="fixed inset-0 z-[9998] bg-black/30"
         >

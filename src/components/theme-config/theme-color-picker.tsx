@@ -162,7 +162,7 @@ export function ThemeColorPicker(props: PickerProps & { label: string; disabled?
         sideOffset={4}
         collisionPadding={8}
         aria-label={props.label}
-        className="z-[10004] w-60 rounded-[3px] bg-popover p-3 text-popover-foreground shadow-xl"
+        className="z-[10004] w-60 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md"
       >
         <PickerPanel key={version} {...props} />
         <div className="mt-2 grid grid-cols-8 gap-2">

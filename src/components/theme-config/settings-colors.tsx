@@ -1,9 +1,6 @@
 import React from 'react'
 
-import sunny from './icons/sunny.svg'
-import night from './icons/nightlight-rounded.svg'
-import auto from './icons/hdr-auto.svg'
-import { maskIcon } from './mask-icon'
+import { Monitor, Moon, Sun } from 'lucide-react'
 import { ThemeColorPicker } from './theme-color-picker'
 import { Section, Toggle, Size } from './settings-controls'
 import { schemes } from './settings-data'
@@ -13,7 +10,7 @@ import { recommend } from './settings/recommend'
 import { RadioGroupItem, RadioGroup } from '@/components/ui/radio-group'
 import { Checkbox } from '@/components/ui/checkbox'
 
-const icons = { light: maskIcon(sunny), dark: maskIcon(night), auto: maskIcon(auto) }
+const icons = { light: Sun, dark: Moon, auto: Monitor }
 export function Appearance() {
   const t = useLabels()
   const a = t.appearance

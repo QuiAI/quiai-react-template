@@ -46,8 +46,8 @@ function Hint({ text }: { text: ReactNode }) {
         unstyled
         positionerClassName="isolate z-[10010] outline-none"
         sideOffset={5}
-        className="z-[10010] max-w-64 rounded bg-zinc-800 px-3 py-2 text-sm text-white"
-        arrowClassName="size-2 rotate-45 bg-zinc-800"
+        className="z-[10010] max-w-64 rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground shadow-md"
+        arrowClassName="size-2 rotate-45 bg-primary"
       >
         {text}
       </TooltipContent>
@@ -171,7 +171,7 @@ export function Choice<T extends string>({
         <SelectContent
           sideOffset={4}
           positionerClassName="z-[10005]"
-          className="max-h-[min(20rem,var(--available-height))] min-w-[max(120px,var(--anchor-width))] overflow-auto rounded bg-popover p-1 text-sm text-popover-foreground shadow-lg"
+          className="max-h-[min(20rem,var(--available-height))] min-w-[max(120px,var(--anchor-width))] overflow-auto rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md"
           position="popper"
         >
           {options.map((item) => (
@@ -273,7 +273,7 @@ export function LayoutCards() {
               positionerClassName="isolate z-[10010] outline-none"
               side="bottom"
               sideOffset={4}
-              className="z-[10010] max-w-72 rounded bg-zinc-800 px-3 py-2 text-sm text-white"
+              className="z-[10010] max-w-72 rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground shadow-md"
               showArrow={false}
             >
               {details[`${mode}_detail`]}

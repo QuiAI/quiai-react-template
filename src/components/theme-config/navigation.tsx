@@ -68,7 +68,7 @@ export function Brand({
       type="button"
       onClick={() => home && go(home.id)}
       aria-label={title}
-      className="flex h-(--soy-header-height) shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap font-bold text-primary"
+      className="flex h-(--soy-header-height) shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap font-semibold tracking-tight text-foreground"
       style={{ width: top ? width : '100%' }}
     >
       <img src={logo} alt="" className="size-8 shrink-0" />
@@ -95,7 +95,7 @@ function PopupItems({ pages, active, go }: Pick<NavProps, 'pages' | 'active' | '
           side="right"
           align="start"
           alignOffset={-3}
-          className="z-[9900] min-w-40 rounded-md bg-card p-1 text-card-foreground shadow-lg"
+          className="z-[9900] min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
         >
           <PopupItems pages={item.children} active={active} go={go} />
         </DropdownMenuSubContent>
@@ -138,7 +138,7 @@ export function Breadcrumbs({ active, pages, go }: NavProps) {
                 unstyled
                 positionerClassName="isolate z-[9900] outline-none"
                 sideOffset={4}
-                className="z-[9900] min-w-40 rounded-md bg-card p-1 text-card-foreground shadow-lg"
+                className="z-[9900] min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
               >
                 <PopupItems pages={item.children} active={active} go={go} />
               </DropdownMenuContent>
@@ -202,7 +202,7 @@ function MenuItems({
             side={top ? 'bottom' : 'right'}
             align="start"
             sideOffset={6}
-            className="z-[9900] min-w-40 rounded-md bg-card p-1 text-card-foreground shadow-lg"
+            className="z-[9900] min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
           >
             <PopupItems pages={item.children!} active={active} go={go} />
           </DropdownMenuContent>

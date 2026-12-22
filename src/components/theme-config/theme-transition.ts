@@ -4,6 +4,18 @@ import { useThemeConfig, useDarkMode, themeColors } from './preferences'
 import { getColorPalette } from './settings/recommend'
 import { presets } from './settings-data'
 
+function resolvePrimaryForeground(color: string): string {
+  const hex = color.trim().replace(/^#/, '')
+  if (/^[0-9a-f]{6}$/i.test(hex)) {
+    const r = Number.parseInt(hex.slice(0, 2), 16)
+    const g = Number.parseInt(hex.slice(2, 4), 16)
+    const b = Number.parseInt(hex.slice(4, 6), 16)
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+    return luminance > 0.6 ? '#18181b' : '#fafafa'
+  }
+  return '#fafafa'
+}
+
 export function useApplyTheme() {
   const s = useThemeConfig((state) => state.settings)
   const dark = useDarkMode()
@@ -16,14 +28,19 @@ export function useApplyTheme() {
     }
     const tokens = s.tokens.light
     const colors = { ...tokens.colors, ...(dark ? s.tokens.dark.colors : {}) }
-    const { primary, info, success, warning, error } = themeColors(s)
+    const { primary: rawPrimary, info, success, warning, error } = themeColors(s)
+    // Auto-invert default shadcn Zinc primary between light (#18181b) and dark (#fafafa).
+    const primary = dark && rawPrimary.toLowerCase() === '#18181b' ? '#fafafa' : rawPrimary
+    const primaryForeground = resolvePrimaryForeground(primary)
     const radius = s.themeRadius + 'px'
     const azir =
       s.themeColor === presets.azir.themeColor && s.otherColor.info === presets.azir.otherColor.info
     const vars: Record<string, string> = {
       '--brand': primary,
       '--primary': primary,
+      '--primary-foreground': primaryForeground,
       '--color-primary': primary,
+      '--color-primary-foreground': primaryForeground,
       '--color-info': info,
       '--color-success': success,
       '--color-warning': warning,

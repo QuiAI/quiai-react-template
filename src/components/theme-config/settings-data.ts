@@ -3,8 +3,9 @@ import standard from './settings/preset/default.json'
 import compact from './settings/preset/compact.json'
 import dark from './settings/preset/dark.json'
 import azir from './settings/preset/azir.json'
+import inset from './settings/preset/inset.json'
 
-export const presets = { default: standard, azir, compact, dark }
+export const presets = { default: standard, inset, compact, dark, azir }
 export const modes = [
   'vertical',
   'vertical-mix',

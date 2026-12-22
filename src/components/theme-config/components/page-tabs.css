@@ -1,30 +1,32 @@
 /* GlobalTab and @soybeanjs/vue-materials 0.2.0 PageTab */
 .page-tabs {
-  --tab-tint: color-mix(in srgb, var(--color-primary) 10%, white);
-  --tab-border: #e5e7eb;
-  --tab-active-border: color-mix(in srgb, var(--color-primary) 30%, transparent);
-  --tab-active-bg: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  --tab-hover: #dee1e6;
-  --tab-divider: #1f2225;
-  --tab-close-hover: white;
-  --tab-reload-hover: #f6f6f6;
-  color: #333639;
-  background-color: white;
-  box-shadow: var(--soy-tab-shadow);
-  font-size: 14px;
+  --tab-tint: var(--color-accent);
+  --tab-border: var(--color-border);
+  --tab-active-border: color-mix(in srgb, var(--color-foreground) 20%, transparent);
+  --tab-active-bg: var(--color-accent);
+  --tab-hover: var(--color-accent);
+  --tab-divider: var(--color-border);
+  --tab-close-hover: var(--color-primary-foreground);
+  --tab-reload-hover: var(--color-accent);
+  color: var(--color-muted-foreground);
+  background-color: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--soy-tab-shadow, none);
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .dark .page-tabs {
-  --tab-tint: color-mix(in srgb, var(--color-primary) 30%, black);
-  --tab-border: #ffffff3d;
-  --tab-active-bg: color-mix(in srgb, var(--color-primary) 15%, transparent);
-  --tab-hover: #333;
-  --tab-divider: #ffffffe6;
-  --tab-close-hover: black;
-  --tab-reload-hover: #333;
-  color: rgb(255 255 255 / 82%);
-  background-color: #18181c;
+  --tab-tint: var(--color-accent);
+  --tab-border: var(--color-border);
+  --tab-active-border: color-mix(in srgb, var(--color-foreground) 24%, transparent);
+  --tab-active-bg: var(--color-accent);
+  --tab-hover: var(--color-accent);
+  --tab-divider: var(--color-border);
+  --tab-close-hover: var(--color-primary-foreground);
+  --tab-reload-hover: var(--color-accent);
+  color: var(--color-muted-foreground);
+  background-color: var(--color-background);
 }
 
 .page-tabs-viewport {
@@ -54,7 +56,8 @@
 }
 
 .page-tab[data-active='true'] {
-  color: var(--color-primary);
+  color: var(--color-foreground);
+  font-weight: 500;
 }
 
 .page-tab-close {
@@ -147,46 +150,49 @@
 
 .page-tabs-menu,
 .page-tabs-tooltip {
-  border-radius: 3px;
+  border-radius: var(--radius);
   transform-origin: var(--transform-origin);
   box-shadow:
-    0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 6px 16px rgb(0 0 0 / 8%),
-    0 9px 28px 8px rgb(0 0 0 / 5%);
+    0 4px 6px -1px rgb(0 0 0 / 8%),
+    0 2px 4px -2px rgb(0 0 0 / 6%);
 }
 
 .page-tabs-menu {
-  background-color: white;
-  color: #333639;
+  background-color: var(--color-popover);
+  color: var(--color-popover-foreground);
+  border: 1px solid var(--color-border);
 }
 
 .page-tabs-menu [data-highlighted] {
-  background-color: #f3f3f5;
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
 }
 
 .dark .page-tabs-menu {
-  background-color: #48484e;
-  color: rgb(255 255 255 / 82%);
+  background-color: var(--color-popover);
+  color: var(--color-popover-foreground);
+  border: 1px solid var(--color-border);
 }
 
 .dark .page-tabs-menu [data-highlighted] {
-  background-color: rgb(255 255 255 / 9%);
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
 }
 
 .page-tabs-tooltip {
   z-index: 120;
-  padding: 8px 12px;
-  background-color: #26262a;
-  color: white;
-  font-size: 14px;
-  line-height: 1.6;
+  padding: 6px 10px;
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .page-tabs-tooltip-arrow {
   width: 8px;
   height: 8px;
   rotate: 45deg;
-  background-color: #26262a;
+  background-color: var(--color-primary);
 }
 
 [data-tab-mode='slider'] .page-tab {
@@ -199,9 +205,9 @@
   position: absolute;
   inset: auto 0 0;
   height: 2px;
-  background: var(--color-primary);
+  background: var(--color-foreground);
   transform: scaleX(0);
-  transition: transform 0.24s;
+  transition: transform 0.2s ease;
 }
 [data-tab-mode='slider'] .page-tab[data-active='true']::before {
   transform: scaleX(1);

@@ -1,20 +1,17 @@
 import { Button } from '@/components/ui/button'
 import React, { useEffect, useState } from 'react'
 
-import { X } from 'lucide-react'
+import { Palette, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLabels, useThemeConfig } from './preferences'
 import { useApplyTheme } from './theme-transition'
 import { Appearance } from './settings-colors'
 import { LayoutSettings, GeneralSettings, PresetSettings } from './settings-panels'
-import { maskIcon } from './mask-icon'
-import swatchUrl from './icons/color-swatch-line.svg'
 import { Watermark } from './watermark'
 import { Sheet, SheetTrigger, SheetClose, SheetTitle, SheetContent } from '@/components/ui/sheet'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 
-const Swatch = maskIcon(swatchUrl)
 const panels = {
   appearance: Appearance,
   layout: LayoutSettings,
@@ -71,12 +68,12 @@ export function ThemeConfig({
           aria-label={t.themeDrawerTitle}
           title={t.themeDrawerTitle}
         >
-          <Swatch className="size-5" />
+          <Palette className="size-4" />
         </SheetTrigger>
         <SheetContent
           unstyled
           aria-describedby={undefined}
-          className="soy-drawer fixed inset-y-0 right-0 z-[9999] flex w-[400px] max-w-[90vw] flex-col overflow-hidden rounded-lg bg-card text-sm leading-[1.6] text-card-foreground shadow-2xl outline-none duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right"
+          className="soy-drawer fixed inset-y-0 right-0 z-[9999] flex w-[400px] max-w-[90vw] flex-col overflow-hidden border-l border-border bg-card text-sm leading-[1.6] text-card-foreground shadow-lg outline-none duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right"
           overlayClassName="fixed inset-0 z-[9998] bg-black/30 duration-300 data-open:animate-in data-closed:animate-out data-closed:fade-out data-open:fade-in"
           showCloseButton={false}
         >

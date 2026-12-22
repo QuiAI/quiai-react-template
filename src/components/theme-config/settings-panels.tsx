@@ -239,7 +239,7 @@ export function GeneralSettings() {
                   unstyled
                   aria-label={m.text}
                   className="h-7 w-[120px] rounded-md border px-2"
-                  placeholder="SoybeanAdmin"
+                  placeholder="Quiteer Admin"
                   value={w.text}
                   onChange={(e) => patch({ text: e.target.value })}
                 />
@@ -263,15 +263,17 @@ export function PresetSettings() {
         return (
           <article
             key={id}
-            className="rounded-lg border border-primary/10 bg-white/5 p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+            className="rounded-lg border border-border bg-card p-3 transition-colors hover:border-foreground/30"
           >
             <div className="mb-2 flex items-center gap-2">
-              <h5 className="flex-1 truncate text-sm font-semibold text-primary">{t[id].name}</h5>
-              <span className="rounded-full bg-info px-1.5 text-xs text-white opacity-80">
+              <h5 className="flex-1 truncate text-sm font-semibold text-foreground">
+                {t[id].name}
+              </h5>
+              <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                 v{presets[id].version}
               </span>
               <button
-                className="rounded-full border border-primary px-2 text-xs leading-5 text-primary"
+                className="rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                 onClick={() => {
                   update(s)
                   toast.success(t.applySuccess, {
