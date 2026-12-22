@@ -7,28 +7,37 @@ import { REQUEST_TIMEOUT } from '@/constants/service'
 import { normalizeRequestError, responseError, showRequestError } from '@/service/request/errors'
 import { createBodySerializer } from '@/service/request/transform'
 
-const authAndErrorMiddleware: Middleware = {
-  async onRequest({ request }) {
-    const token = useAuthStore.getState().token
-    if (token) {
-      request.headers.set('Authorization', `Bearer ${token}`)
-    }
-    return request
-  },
-  async onResponse({ request, response }) {
-    if (!response.ok) {
-      if (
-        response.status === 401 &&
-        request.headers.get('Authorization') === 'Bearer ' + useAuthStore.getState().token
-      ) {
-        useAuthStore.getState().clearSession()
+/**
+ * Internal opt-out header to suppress automatic global error toasts on a single request.
+ * Stripped before the network fetch is sent so it never triggers CORS preflight.
+ */
+export const SILENT_ERROR_HEADER = 'X-Silent-Error'
+
+function createAuthAndErrorMiddleware(silentErrors: boolean): Middleware {
+  return {
+    async onRequest({ request }) {
+      const token = useAuthStore.getState().token
+      if (token) {
+        request.headers.set('Authorization', `Bearer ${token}`)
       }
-      const error = responseError(response)
-      showRequestError(error)
-      telemetry.captureError(error, { status: response.status })
-    }
-    return response
-  },
+      return request
+    },
+    async onResponse({ request, response }) {
+      if (!response.ok) {
+        if (
+          response.status === 401 &&
+          request.headers.get('Authorization') === 'Bearer ' + useAuthStore.getState().token
+        ) {
+          useAuthStore.getState().clearSession()
+        }
+        const error = responseError(response)
+        const isSilent = silentErrors || request.headers.has(SILENT_ERROR_HEADER)
+        if (!isSilent) showRequestError(error)
+        telemetry.captureError(error, { status: response.status })
+      }
+      return response
+    },
+  }
 }
 
 class EncodedRequest extends Request {
@@ -49,11 +58,13 @@ export function createApiClient<Paths extends object = paths>(
   options: Omit<ClientOptions, 'baseUrl' | 'fetch'> & {
     timeoutMs?: number
     authenticated?: boolean
+    silentErrors?: boolean
   } = {},
 ) {
   const {
     timeoutMs = Number(import.meta.env.VITE_SERVICE_TIMEOUT_MS) || REQUEST_TIMEOUT,
     authenticated = true,
+    silentErrors = false,
     ...rest
   } = options
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2_147_483_647) {
@@ -69,23 +80,32 @@ export function createApiClient<Paths extends object = paths>(
     ...rest,
     baseUrl: baseURL,
     async fetch(request) {
+      const isSilent = silentErrors || request.headers.has(SILENT_ERROR_HEADER)
+      const headers = request.headers.has(SILENT_ERROR_HEADER)
+        ? (() => {
+            const next = new Headers(request.headers)
+            next.delete(SILENT_ERROR_HEADER)
+            return next
+          })()
+        : undefined
       const signal = AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)])
       try {
-        return await fetch(new Request(request, { signal }))
+        return await fetch(new Request(request, headers ? { headers, signal } : { signal }))
       } catch (cause) {
         const reason = signal.aborted ? signal.reason : cause
         if (reason instanceof Error && reason.name === 'AbortError') throw reason
         const error = normalizeRequestError(reason)
-        showRequestError(error)
+        if (!isSilent) showRequestError(error)
         throw error
       }
     },
   })
-  if (authenticated) client.use(authAndErrorMiddleware)
+  if (authenticated) client.use(createAuthAndErrorMiddleware(silentErrors))
   else
     client.use({
-      onResponse({ response }) {
-        if (!response.ok) showRequestError(responseError(response))
+      onResponse({ request, response }) {
+        const isSilent = silentErrors || request.headers.has(SILENT_ERROR_HEADER)
+        if (!response.ok && !isSilent) showRequestError(responseError(response))
         return response
       },
     })

@@ -69,6 +69,7 @@
   "sdk_exports": [
     "$api",
     "Can",
+    "SILENT_ERROR_HEADER",
     "cn",
     "createApiClient",
     "createServiceClient",

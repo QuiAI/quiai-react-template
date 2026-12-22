@@ -19,6 +19,7 @@
 ## SDK Exports (`@/sdk`)
 - `$api`
 - `Can`
+- `SILENT_ERROR_HEADER`
 - `cn`
 - `createApiClient`
 - `createServiceClient`
