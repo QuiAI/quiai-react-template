@@ -309,7 +309,7 @@ export function ThemeLayout({
       {full && (
         <button
           aria-label="退出内容全屏"
-          className="fixed top-3 right-3 z-[100] rounded-full bg-card p-2 shadow-md"
+          className="fixed top-3 right-3 z-[100] rounded-full border border-border bg-card p-2 text-foreground shadow-sm transition-colors hover:bg-accent"
           onClick={() => setFull(false)}
         >
           <Minimize2 size={18} />
@@ -318,7 +318,7 @@ export function ThemeLayout({
       {backTop && (
         <button
           aria-label="回到顶部"
-          className="fixed right-10 bottom-10 z-[100] rounded-full bg-card p-3 shadow-md hover:text-primary"
+          className="fixed right-10 bottom-10 z-[100] rounded-full border border-border bg-card p-3 text-foreground shadow-sm transition-colors hover:bg-accent"
           onClick={() =>
             document.getElementById('__SCROLL_EL_ID__')?.scrollTo({ top: 0, behavior: 'smooth' })
           }

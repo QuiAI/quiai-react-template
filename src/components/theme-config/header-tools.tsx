@@ -148,7 +148,7 @@ export function HeaderTools({
                 <button
                   key={item.id}
                   onClick={() => select(item.id)}
-                  className={`mt-2 flex w-full items-center gap-2 rounded-md p-3 hover:bg-primary/10 hover:text-primary [&_svg]:size-4 ${index === selected ? 'bg-primary/10 text-primary' : ''}`}
+                  className={`mt-2 flex w-full items-center gap-2 rounded-md p-2.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground [&_svg]:size-4 ${index === selected ? 'bg-accent text-accent-foreground' : ''}`}
                 >
                   {item.icon}
                   {menuPath(pages, item.id)

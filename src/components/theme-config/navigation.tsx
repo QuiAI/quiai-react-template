@@ -256,7 +256,7 @@ function LevelItems({
       className={cn(
         'flex shrink-0 items-center gap-1 whitespace-nowrap hover:text-primary [&_svg]:size-5',
         top ? 'h-full px-4' : 'mx-1 flex-col justify-center rounded-sm py-3 text-xs',
-        item.id === selected && 'bg-primary/10 text-primary',
+        item.id === selected && 'bg-accent font-medium text-foreground',
       )}
       onClick={() => onSelect(item)}
     >
@@ -341,7 +341,9 @@ function MixedSidebar(props: NavProps) {
             style={{ width: visible ? sider.mixChildMenuWidth : 0 }}
           >
             <div className="flex h-(--soy-header-height) items-center justify-between px-3">
-              <h2 className="truncate text-base font-bold text-primary">{current?.label}</h2>
+              <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
+                {current?.label}
+              </h2>
               <button
                 aria-label={pinMenu ? '取消固定' : '固定菜单'}
                 onClick={() => useThemeConfig.setState({ pinMenu: !pinMenu })}

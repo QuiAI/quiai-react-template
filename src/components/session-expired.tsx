@@ -30,7 +30,7 @@ export function SessionExpiredDialog() {
     >
       <AlertDialogContent
         unstyled
-        className="fixed top-1/2 left-1/2 z-[9999] w-[calc(100%-2rem)] max-w-sm -translate-1/2 rounded-lg bg-card p-6 text-card-foreground shadow-xl"
+        className="fixed top-1/2 left-1/2 z-[9999] w-[calc(100%-2rem)] max-w-sm -translate-1/2 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg"
         overlayClassName="fixed inset-0 z-[9998] bg-black/30"
       >
         <AlertDialogTitle className="text-base font-medium">
