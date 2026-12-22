@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T07:39:31.738Z",
+  "generated_at": "2026-12-22T07:44:27.982Z",
   "app": "quiai-react-template",
-  "commit_sha": "1f5b907ede88f98b00ec4fb9d03b41516b894294",
+  "commit_sha": "0887e3995a33af2319e6a7188ad43f42b513f944",
   "template_version": "0.1.0",
   "installed_blocks": [
     "ErrorFallback",
@@ -33,15 +33,8 @@
     "src/router/routes/index.ts"
   ],
   "features": [
-    "component",
-    "dashboard",
     "home",
-    "login",
-    "management",
-    "orders",
-    "plugin",
-    "system",
-    "theme"
+    "login"
   ],
   "local_components": [
     {
