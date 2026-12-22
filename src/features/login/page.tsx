@@ -71,6 +71,33 @@ function valueOf(data: FormData, name: string) {
   return typeof value === 'string' ? value : ''
 }
 
+function reportLoginError(error: unknown, lang: App.I18n.LangType) {
+  if (error instanceof ServiceError) showRequestError(error)
+  else if (error && typeof error === 'object' && 'issues' in error && Array.isArray(error.issues)) {
+    toast.error(error.issues[0]?.message ?? $t('common.error', lang))
+  } else toast.error(error instanceof Error ? error.message : $t('common.error', lang))
+}
+
+function parsePhonePayload(
+  data: FormData,
+  phone: string,
+  formRules: ReturnType<typeof useFormRules>['formRules'],
+  needsImage: boolean,
+  imageCaptchaId: string | undefined,
+  lang: App.I18n.LangType,
+): Api.Auth.PhoneCode {
+  const input: Api.Auth.PhoneCode = {
+    phone: formRules.phone.parse(phone.trim()),
+    code: formRules.code.parse(valueOf(data, 'code')),
+  }
+  if (needsImage) {
+    if (!imageCaptchaId) throw new Error($t('page.login.common.codePlaceholder', lang))
+    input.imageCaptchaId = imageCaptchaId
+    input.imageCode = valueOf(data, 'imageCode').trim()
+  }
+  return input
+}
+
 function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I18n.LangType }) {
   const { login, loginLoading } = useAuth()
   const router = useRouter()
@@ -104,17 +131,7 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
   const passwordLogin = module === 'pwd-login'
   const needsPassword = module === 'register' || module === 'reset-pwd'
   const busy = loading || loginLoading
-  function report(error: unknown) {
-    if (error instanceof ServiceError) showRequestError(error)
-    else if (
-      error &&
-      typeof error === 'object' &&
-      'issues' in error &&
-      Array.isArray(error.issues)
-    ) {
-      toast.error(error.issues[0]?.message ?? $t('common.error', lang))
-    } else toast.error(error instanceof Error ? error.message : $t('common.error', lang))
-  }
+  const report = (error: unknown) => reportLoginError(error, lang)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -130,15 +147,14 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
         return
       }
       if (needsAgreement && !agreed) return
-      const input: Api.Auth.PhoneCode = {
-        phone: formRules.phone.parse(phone.trim()),
-        code: formRules.code.parse(valueOf(data, 'code')),
-      }
-      if (needsImage) {
-        if (!imageCaptcha.data) throw new Error($t('page.login.common.codePlaceholder', lang))
-        input.imageCaptchaId = imageCaptcha.data.id
-        input.imageCode = valueOf(data, 'imageCode').trim()
-      }
+      const input = parsePhonePayload(
+        data,
+        phone,
+        formRules,
+        needsImage,
+        imageCaptcha.data?.id,
+        lang,
+      )
       if (module === 'code-login') {
         const codeLogin = loginServices.codeLogin
         await run(() => loginWith(() => codeLogin(input)))

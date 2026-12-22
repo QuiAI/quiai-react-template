@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
-import { navigateHref } from '@/hooks/common/router'
 import { Activity, ArrowUpRight, CreditCard, DollarSign, Download, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -124,7 +123,7 @@ export default function HomePage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => void navigateHref(router, '/demo/overview')}
+            onClick={() => void router.navigate({ href: '/demo/overview' })}
           >
             嵌套路由示例
             <ArrowUpRight data-icon="inline-end" />

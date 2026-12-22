@@ -24,6 +24,26 @@ function canBeHome(route: AuthRoute.Route) {
   )
 }
 
+function mergeResolvedRoute(
+  match: AuthRoute.Route,
+  route: AuthRoute.Route | undefined,
+  children: AuthRoute.Route[],
+): AuthRoute.Route {
+  const base = route ?? { ...match, component: 'multi' as const }
+  const meta = { ...base.meta, ...match.meta }
+  // Only trust local page locations and external destinations.
+  if (base.meta.href && isExternalHref(base.meta.href)) meta.href = base.meta.href
+  else delete meta.href
+  if (base.meta.dynamicPath) meta.dynamicPath = base.meta.dynamicPath
+  else delete meta.dynamicPath
+  const path = route ? normalizeRoutePath(route) : base.path
+  if (path.includes('/$')) meta.hideInMenu = true
+  const result = { ...base, path, meta }
+  if (children.length) result.children = children
+  else delete result.children
+  return result
+}
+
 export function resolveAccess(
   allowed: AuthRoute.Route[],
   home: string,
@@ -41,19 +61,7 @@ export function resolveAccess(
       const children = resolveTree(match.children ?? [])
       if (!route && !children.length) return []
       if (match.children?.length && !children.length && route?.component !== 'self') return []
-      const base = route ?? { ...match, component: 'multi' as const }
-      const meta = { ...base.meta, ...match.meta }
-      // Only trust local page locations and external destinations.
-      meta.href = base.meta.href && isExternalHref(base.meta.href) ? base.meta.href : undefined
-      if (!meta.href) delete meta.href
-      if (base.meta.dynamicPath) meta.dynamicPath = base.meta.dynamicPath
-      else delete meta.dynamicPath
-      const path = route ? normalizeRoutePath(route) : base.path
-      if (path.includes('/$')) meta.hideInMenu = true
-      const result = { ...base, path, meta }
-      if (children.length) result.children = children
-      else delete result.children
-      return [result]
+      return [mergeResolvedRoute(match, route, children)]
     })
   }
   const menuTree = resolveTree(sortRoutes(filterRoutesByDev(allowed, dev)))
