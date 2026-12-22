@@ -29,11 +29,13 @@ function PasswordInput({
   name,
   label,
   current = false,
+  defaultValue,
 }: {
   id?: string
   name: string
   label: string
   current?: boolean
+  defaultValue?: string
 }) {
   const [visible, setVisible] = useState(false)
   return (
@@ -43,6 +45,7 @@ function PasswordInput({
         name={name}
         type={visible ? 'text' : 'password'}
         autoComplete={current ? 'current-password' : 'new-password'}
+        defaultValue={defaultValue}
         aria-label={label}
         placeholder={label}
         required
@@ -167,7 +170,7 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
               id="login-username"
               name="userName"
               autoComplete="username"
-              defaultValue={localStg.get('loginUserName') ?? ''}
+              defaultValue={localStg.get('loginUserName') ?? 'admin'}
               aria-label={$t('page.login.common.userNamePlaceholder', lang)}
               placeholder={$t('page.login.common.userNamePlaceholder', lang)}
               required
@@ -191,6 +194,7 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
               id="login-password"
               name="password"
               label={$t('page.login.common.passwordPlaceholder', lang)}
+              defaultValue="123456"
               current
             />
           </div>

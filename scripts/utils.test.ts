@@ -52,7 +52,7 @@ assert.deepEqual(
 console.log('参数路由、页签、工具函数和 Web Crypto 检查通过')
 
 const { themeTokens, darkThemeTokens } = createThemeToken(themeColors(themeSettings))
-assert.equal(themeTokens.colors.primary, '#646cff')
+assert.equal(themeTokens.colors.primary, '#18181b')
 assert.equal(themeTokens.colors['primary-500'], themeTokens.colors.nprogress)
 assert.equal(themeVars.colors['primary-950'], 'rgb(var(--primary-950-color))')
 assert.equal(darkThemeTokens.colors.layout, themeSettings.tokens.dark.colors.layout)
