@@ -10,8 +10,8 @@
 
 ## 2. 受保护只读路径（业务 AI 禁止修改）
 - `AGENTS.md`、`CLAUDE.md`
-- `tsconfig.json`、`lefthook.yml`、`components.json`、`oxlint.json` / `.oxlintrc.json`、`oxfmt.json` / `.oxfmtrc.json`
-- `src/components/ui/`（私有 shadcn 区块，来源见 `components.json` 的 `@quiteer` Registry；受控安装回执例外）
+- `tsconfig.json`、`lefthook.yml`、`components.json`、`oxlint.config.ts`、`oxfmt.config.ts`
+- `src/components/ui/`（私有 shadcn 区块，来源见 `components.json` 的 `@quiai` Registry；受控安装回执例外）
 - `src/sdk/`（统一导出见 `src/sdk/index.ts`：`auth.tsx` / `http.ts` / `telemetry.ts` / `cn.ts` / `schema.d.ts`）
 
 > 若确需调整底座或配置，请走人工确认并在模板/底座仓独立提交，不要夹带在业务需求 PR 中。
@@ -24,12 +24,12 @@
 - 联调 mock 放 `src/mocks/`；样式语义 Token 维护在 `src/styles/`。
 
 ## 4. 技术栈红线速查（以 `qforge catalog --json` 为准）
-- **禁止新增/导入**：`axios`、`react-router` / `react-router-dom`、`dayjs` / `moment`、`lodash` / `lodash-es`、`ahooks`、`xlsx`（`i18next` / `react-i18next` 按需准入）。
-- **统一替代**：请求走 `@/sdk`（`openapi-fetch` + TanStack Query）；日期用 `date-fns`；工具用 `es-toolkit`；Hooks 用 `usehooks-ts`；导出用 `exceljs`；状态持久化用 Zustand `persist`。
+- **禁止新增/导入**：`axios`、`react-router` / `react-router-dom`、`dayjs` / `moment`、`lodash` / `lodash-es`、`ahooks`、`xlsx`、`radix-ui` / `cmdk`（`i18next` / `react-i18next` 按需准入）。
+- **统一替代**：UI 原语走纯 `@base-ui/react`（用 `render` 属性而非 `asChild`）；请求走 `@/sdk`（`openapi-fetch` + TanStack Query；单请求内联报错/静默轮询传 `SILENT_ERROR_HEADER`）；日期用 `date-fns`；工具用 `es-toolkit`；Hooks 用 `usehooks-ts`；导出用 `exceljs`；状态持久化用 Zustand `persist`。
 - **业务层禁区**（`src/sdk/**`、`src/mocks/**`、`*.test.ts(x)` 豁免）：
   - 禁裸 `fetch()`、禁直接读写 `localStorage`、禁直接引入 `@sentry/react`。
   - 禁手写内联 `<svg>`（改用 `lucide-react` 或 `vite-plugin-svgr`）。
-  - 禁裸写原生 `<select>` / `<dialog>`（优先复用 `src/components/ui/` 受控 shadcn / `@quiteer` 区块）。
+  - 禁裸写原生 `<select>` / `<dialog>`（优先复用 `src/components/ui/` 受控 shadcn / `@quiai` 区块）。
   - 禁在 Tailwind 任意值 `[...]` 内硬编码 `#hex`、`rgb()`/`rgba()`、`hsl()`/`hsla()`、`oklch()`（含渐变与阴影），改用语义 Token。
   - **严禁新增逃生注释**：`oxlint-disable`、`ast-grep-ignore`、`@ts-expect-error`。
 
