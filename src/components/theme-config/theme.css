@@ -132,7 +132,8 @@
   background: var(--soy-inverted, #18181b);
   color: #fafafa;
   border-color: #27272a;
-  --color-accent: rgb(255 255 255 / 10%);
+  --color-foreground: #fafafa;
+  --color-accent: rgb(255 255 255 / 12%);
   --color-muted-foreground: #a1a1aa;
 }
 .menu-row {
