@@ -6,6 +6,7 @@
     "ErrorFallback",
     "alert-dialog",
     "button",
+    "card",
     "checkbox",
     "context-menu",
     "dialog",
@@ -50,7 +51,7 @@
     {
       "name": "Loading",
       "path": "src/components/loading.tsx",
-      "import_count": 6,
+      "import_count": 7,
       "props_keys": [
         "className",
         "iconOnly",
@@ -466,6 +467,16 @@
       "summary": ""
     },
     {
+      "name": "ImageCaptchaField",
+      "path": "src/features/login/captcha-field.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
       "name": "LoginPage",
       "path": "src/features/login/page.tsx",
       "import_count": 1,
@@ -649,7 +660,7 @@
     {
       "name": "useRouterPush",
       "path": "src/hooks/common/router.ts",
-      "import_count": 6,
+      "import_count": 5,
       "params_signature": "",
       "used_apis": [
         "@tanstack/react-router"

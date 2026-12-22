@@ -10,6 +10,8 @@ import { useTabs } from '@/store/modules/tab'
 import { useAccount, logout } from '@/store/modules/auth/shared'
 import { useAuthStore } from '@/sdk'
 import { navigateHref, useRouterPush } from '@/hooks/common/router'
+import { useRouteStore } from '@/store/modules/route'
+import { routeFor } from './route-meta'
 import { useAppInfo } from '@/composables/system'
 
 export function BasicLayout() {
@@ -19,9 +21,11 @@ export function BasicLayout() {
   const { toLogin } = useRouterPush()
   const locale = useLayout((state) => state.locale)
   const { tabs, pages: tabPages, active, activeMenu } = useTabs()
+  const routes = useRouteStore((state) => state.routes)
   const [versions, setVersions] = useState<Record<string, number>>({})
   const location = useLocation()
   const activeHash = location.hash
+  const fullBleed = Boolean(routeFor(location.pathname, routes)?.meta.fullBleed)
   const [reloading, setReloading] = useState<Set<string>>(new Set())
   const reloadTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   const refreshPage = useCallback((id: string, duration: number) => {
@@ -65,6 +69,7 @@ export function BasicLayout() {
       activeHash={activeHash}
       activeLocation={location.pathname + location.searchStr + (activeHash ? '#' + activeHash : '')}
       tabPages={tabPages}
+      fullBleed={fullBleed}
       onPageRefresh={refreshPage}
       userName={userName}
       onLogin={() => void toLogin()}

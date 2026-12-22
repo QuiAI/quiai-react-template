@@ -39,6 +39,7 @@ interface ThemeLayoutProps {
   tabPages?: readonly (ThemePage & { pinned?: boolean })[]
   onPageRefresh?: (id: string, duration: number) => void
   onNavigate: (id: string) => void
+  fullBleed?: boolean
   children: ReactNode
   footer?: ReactNode
 }
@@ -59,6 +60,7 @@ export function ThemeLayout({
   tabPages,
   onPageRefresh,
   onNavigate,
+  fullBleed = false,
   children,
   footer = title,
 }: ThemeLayoutProps) {
@@ -302,7 +304,14 @@ export function ThemeLayout({
         }
         footer={<div className="soy-footer flex h-full items-center justify-center">{footer}</div>}
       >
-        <div data-page-content="" className="flex min-w-0 grow flex-col bg-muted p-4">
+        <div
+          data-page-content=""
+          className={
+            fullBleed
+              ? 'flex min-w-0 grow flex-col bg-muted'
+              : 'flex min-w-0 grow flex-col bg-muted p-4'
+          }
+        >
           {!reloading && <Fragment key={onPageRefresh ? 0 : version}>{children}</Fragment>}
         </div>
       </AdminLayout>

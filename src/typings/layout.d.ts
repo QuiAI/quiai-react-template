@@ -46,6 +46,8 @@ declare namespace AuthRoute {
     multi?: boolean
     /** 是否固定在tab卡不可关闭  */
     affix?: boolean
+    /** 全出血页面（地图、画布等）：关闭内容区默认 16px 留白 */
+    fullBleed?: boolean
   }
 
   interface Route {
