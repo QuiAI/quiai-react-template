@@ -310,7 +310,7 @@ assert.equal(renderToStaticMarkup(createElement(Can, { code: 'reports:edit' }, '
 assert.equal(renderToStaticMarkup(createElement(Can, { role: 'R_OTHER' }, 'hidden')), '')
 state.clearSession()
 assert.equal(useAuthStore.getState().preview, false)
-assert.ok(getLocalIconUrl('logo'))
+assert.ok(getLocalIconUrl('avatar'))
 registerRouteIcon('fixture-icon', Circle)
 const Context = createSharedContext<string>('Fixture')
 function Probe() {

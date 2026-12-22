@@ -155,7 +155,7 @@ assert.equal(createStorage<{ missing: boolean }>('session', 'test_').get('missin
 assert.equal(await localforage.getItem('darkMode'), null)
 assert.deepEqual(await localforage.keys(), [])
 assert.equal(isPC('Android'), false)
-assert.ok(getLocalIcons().includes('logo'))
+assert.ok(getLocalIcons().includes('avatar'))
 assert.equal(typeof toggleHtmlClass(constants.DARK_CLASS).remove, 'function')
 assert.notEqual(constants.GLOBAL_HEADER_MENU_ID, constants.GLOBAL_SIDER_MENU_ID)
 assert.ok(constants.GLOBAL_TAB_WHEEL_SPEED_RATIO > 0)
