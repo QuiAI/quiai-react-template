@@ -308,8 +308,9 @@ function MixedSidebar(props: NavProps) {
     setOpenFor(item.children?.length ? item.id : undefined)
   }
   return (
-    <fieldset
-      className="m-0 flex h-full min-w-0 border-0 p-0"
+    <div
+      role="presentation"
+      className="flex h-full"
       onMouseLeave={() => setOpenFor(undefined)}
       onKeyDown={(event) => {
         if (event.key === 'Escape') setOpenFor(undefined)
@@ -354,7 +355,7 @@ function MixedSidebar(props: NavProps) {
           </div>
         </div>
       )}
-    </fieldset>
+    </div>
   )
 }
 

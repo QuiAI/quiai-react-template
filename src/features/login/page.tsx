@@ -19,6 +19,7 @@ import { localStg } from '@/utils/storage'
 import { loginWith } from '@/store/modules/auth'
 import { loginServices } from './services'
 import { LoginAgreement } from './agreement'
+import { ImageCaptchaField } from './captcha-field'
 import { ServiceError, showRequestError } from '@/service/request/errors'
 import { Input } from '@/components/ui/input'
 
@@ -96,6 +97,33 @@ function parsePhonePayload(
     input.imageCode = valueOf(data, 'imageCode').trim()
   }
   return input
+}
+
+function NewPasswordFields({ zh, lang }: { zh: boolean; lang: App.I18n.LangType }) {
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="login-new-password" className="text-sm leading-none font-medium">
+          {zh ? '新密码' : 'Password'}
+        </label>
+        <PasswordInput
+          id="login-new-password"
+          name="password"
+          label={$t('page.login.common.passwordPlaceholder', lang)}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="login-confirm-password" className="text-sm leading-none font-medium">
+          {zh ? '确认密码' : 'Confirm Password'}
+        </label>
+        <PasswordInput
+          id="login-confirm-password"
+          name="confirmPassword"
+          label={$t('page.login.common.confirmPasswordPlaceholder', lang)}
+        />
+      </div>
+    </>
+  )
 }
 
 function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I18n.LangType }) {
@@ -275,69 +303,14 @@ function LoginForm({ module, lang }: { module: UnionKey.LoginModule; lang: App.I
             </div>
           </div>
           {needsImage && (
-            <div className="flex flex-col gap-2">
-              <label htmlFor="login-image-code" className="text-sm leading-none font-medium">
-                {zh ? '图形验证码' : 'Captcha'}
-              </label>
-              <div className="flex gap-2">
-                <Input
-                  id="login-image-code"
-                  name="imageCode"
-                  aria-label={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
-                  placeholder={$t('page.login.codeLogin.imageCodePlaceholder', lang)}
-                  required
-                  className={inputClass}
-                />
-                <Button
-                  type="button"
-                  aria-label={$t('common.refresh', lang)}
-                  variant="outline"
-                  size="lg"
-                  className="shrink-0"
-                  onClick={() => void imageCaptcha.refetch()}
-                >
-                  {imageCaptcha.data ? (
-                    <img
-                      src={imageCaptcha.data.imageUrl}
-                      alt={$t('page.login.common.codePlaceholder', lang)}
-                      className="h-9"
-                    />
-                  ) : imageCaptcha.isFetching ? (
-                    <Loading iconOnly />
-                  ) : (
-                    $t('common.refresh', lang)
-                  )}
-                </Button>
-              </div>
-            </div>
+            <ImageCaptchaField
+              lang={lang}
+              zh={zh}
+              inputClass={inputClass}
+              imageCaptcha={imageCaptcha}
+            />
           )}
-          {needsPassword && (
-            <>
-              <div className="flex flex-col gap-2">
-                <label htmlFor="login-new-password" className="text-sm leading-none font-medium">
-                  {zh ? '新密码' : 'Password'}
-                </label>
-                <PasswordInput
-                  id="login-new-password"
-                  name="password"
-                  label={$t('page.login.common.passwordPlaceholder', lang)}
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="login-confirm-password"
-                  className="text-sm leading-none font-medium"
-                >
-                  {zh ? '确认密码' : 'Confirm Password'}
-                </label>
-                <PasswordInput
-                  id="login-confirm-password"
-                  name="confirmPassword"
-                  label={$t('page.login.common.confirmPasswordPlaceholder', lang)}
-                />
-              </div>
-            </>
-          )}
+          {needsPassword && <NewPasswordFields zh={zh} lang={lang} />}
         </>
       )}
       {needsAgreement && (

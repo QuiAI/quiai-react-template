@@ -31,23 +31,28 @@ function history(tag) {
   return releases
 }
 
+function entryRow(line, name, zh, options) {
+  if (!line) return null
+  const [id, ...parts] = line.split('\t')
+  const subject = parts.join(' ')
+  if (subject === 'chore(projects): release ' + name) return null
+  const [, type, scope, breaking, text] = /^([\w-]+)(?:\(([^)]+)\))?(!)?: (.+)$/.exec(subject) ?? []
+  const group = breaking
+    ? (options.titles?.breakingChanges ?? (zh ? '破坏性变更' : 'Breaking Changes'))
+    : (options.types?.[type] ?? type) || (zh ? '其他' : 'Other')
+  const prefix = scope ? '**' + scope + '**: ' : ''
+  return { group, row: `- ${prefix}${text ?? subject} (${id})` }
+}
+
 function section({ hash, date, name }, previous, zh, options = {}) {
   const range = previous ? previous.hash + '..' + hash : hash
   const log = git('log', '--no-merges', '--format=%h%x09%s', range, '--')
   const groups = new Map()
   for (const line of log.split('\n')) {
-    if (!line) continue
-    const [id, ...parts] = line.split('\t')
-    const subject = parts.join(' ')
-    if (subject === 'chore(projects): release ' + name) continue
-    const [, type, scope, breaking, text] =
-      /^([\w-]+)(?:\(([^)]+)\))?(!)?: (.+)$/.exec(subject) ?? []
-    const group = breaking
-      ? (options.titles?.breakingChanges ?? (zh ? '破坏性变更' : 'Breaking Changes'))
-      : (options.types?.[type] ?? type) || (zh ? '其他' : 'Other')
-    if (!groups.has(group)) groups.set(group, [])
-    const prefix = scope ? '**' + scope + '**: ' : ''
-    groups.get(group).push(`- ${prefix}${text ?? subject} (${id})`)
+    const entry = entryRow(line, name, zh, options)
+    if (!entry) continue
+    if (!groups.has(entry.group)) groups.set(entry.group, [])
+    groups.get(entry.group).push(entry.row)
   }
   const body = Array.from(
     groups,
