@@ -19,8 +19,14 @@ if (!res.ok) {
 }
 
 const whitelist = await res.json()
-const allowed = new Set(whitelist.allowed_packages ?? [])
-const allowedDev = new Set([...allowed, ...(whitelist.allowed_dev_packages ?? [])])
+const runtimePackages = whitelist.allowed_packages ?? whitelist.allowed_dependencies
+const devPackages = whitelist.allowed_dev_packages ?? whitelist.allowed_dev_dependencies
+if (!Array.isArray(runtimePackages) || !Array.isArray(devPackages)) {
+  console.error('Remote whitelist does not declare runtime and development package lists.')
+  process.exit(2)
+}
+const allowed = new Set(runtimePackages)
+const allowedDev = new Set([...allowed, ...devPackages])
 const forbidden = new Map(
   (whitelist.forbidden_packages ?? []).map((entry) => [entry.name, entry.reason]),
 )

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { loadEnv } from 'vite'
+import { createEnv } from '@t3-oss/env-core'
 
 const flag = z.enum(['Y', 'N'])
 const schema = z.object({
@@ -45,5 +46,10 @@ export type TemplateEnv = Readonly<z.infer<typeof schema>>
 
 // 构建配置与客户端环境变量共用同一份字段定义。
 export function getServiceEnvConfig(mode: string, root: string) {
-  return schema.parse(loadEnv(mode, root))
+  return createEnv({
+    clientPrefix: 'VITE_',
+    client: schema.shape,
+    runtimeEnv: loadEnv(mode, root),
+    isServer: true,
+  })
 }

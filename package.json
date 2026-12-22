@@ -92,7 +92,7 @@
     "openapi-typescript": "^7.6.0",
     "oxc-transform-react": "^0.152.0",
     "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "oxlint-tailwindcss": "1.17.4",
     "oxlint-tsgolint": "7.1.2000",
     "tailwindcss": "^4.3.5",

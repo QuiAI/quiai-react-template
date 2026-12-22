@@ -18,9 +18,7 @@
   ],
   "ignore": ["src/mocks/**", ".quiai/**"],
   "ignoreDependencies": [
-    "@base-ui/react",
     "@hookform/resolvers",
-    "@t3-oss/env-core",
     "@tanstack/react-table",
     "class-variance-authority",
     "date-fns",

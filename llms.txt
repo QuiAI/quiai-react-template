@@ -1,6 +1,6 @@
 # quiai-react-template (0.1.0)
 
-> Machine-readable template summary for QuiAI Forge (commit: fc24886701bb8ed25695135c02bcdaafbc25e16d).
+> Machine-readable template summary for QuiAI Forge (commit: 43089a69ff16f18479bc40c5e8c83c3e1ab51acb).
 
 ## Stack
 - react: `^19.3.1`
@@ -13,13 +13,15 @@
 - tanstack_table: `^9.3.3`
 - zod: `^4.6.7`
 - vitest: `^5.1.2`
-- oxlint: `^1.98.0`
+- oxlint: `^1.99.0`
 - oxfmt: `^0.83.0`
 
 ## SDK Exports (`@/sdk`)
 - `$api`
 - `Can`
 - `cn`
+- `createApiClient`
+- `createServiceClient`
 - `fetchClient`
 - `initTelemetry`
 - `telemetry`
@@ -45,6 +47,7 @@
 - `pnpm fmt`
 - `pnpm fmt:check`
 - `pnpm gen-route`
+- `pnpm gen-route-types`
 - `pnpm gen:app-manifest`
 - `pnpm gen:manifest`
 - `pnpm knip`

@@ -29,6 +29,7 @@ Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value:
 
 // 按照模板自身的别名、环境变量和模块导入规则运行，不占用开发端口。
 const server = await createServer({
+  cacheDir: 'node_modules/.vite-template-check',
   mode: 'test',
   server: { middlewareMode: true, watch: null, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },

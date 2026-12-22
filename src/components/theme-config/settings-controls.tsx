@@ -1,5 +1,7 @@
 import React, { useState, type ReactNode } from 'react'
-import { RadioGroup, Select, Switch, Tooltip } from 'radix-ui'
+import { RadioGroup, Tooltip } from 'radix-ui'
+import { Select } from '@base-ui/react/select'
+import { Switch } from '@base-ui/react/switch'
 import { ChevronDown, Minus, Plus, CircleHelp } from 'lucide-react'
 import { cn } from '@/sdk/cn'
 import { useThemeConfig, useLabels } from './preferences'
@@ -64,9 +66,9 @@ export function Toggle({
         aria-label={label}
         checked={checked}
         onCheckedChange={onChange}
-        className="flex h-[22px] w-10 shrink-0 items-center rounded-full bg-black/14 p-0.5 transition-colors dark:bg-white/20 data-[state=checked]:bg-primary dark:data-[state=checked]:bg-primary"
+        className="flex h-[22px] w-10 shrink-0 items-center rounded-full bg-black/14 p-0.5 transition-colors dark:bg-white/20 data-checked:bg-primary dark:data-checked:bg-primary"
       >
-        <Switch.Thumb className="size-[18px] rounded-full bg-white shadow-md transition-transform data-[state=checked]:translate-x-[18px]" />
+        <Switch.Thumb className="size-[18px] rounded-full bg-white shadow-md transition-transform data-checked:translate-x-[18px]" />
       </Switch.Root>
     </div>
   )
@@ -141,14 +143,20 @@ export function Choice<T extends string>({
   options: readonly { value: T; label: string }[]
   change: (v: T) => void
 }) {
+  const portalContainer = React.useRef<HTMLElement | null>(null)
+  const attachContainer = React.useCallback((element: HTMLDivElement | null) => {
+    portalContainer.current = element?.closest<HTMLElement>('[role="dialog"]') ?? null
+  }, [])
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div ref={attachContainer} className="flex items-center justify-between gap-2">
       <span className="flex items-center">
         {label}
         {tip && <Hint text={tip} />}
       </span>
-      <Select.Root
+      <Select.Root<T>
+        items={options}
         value={value}
+        modal={false}
         onValueChange={(next) => {
           const option = options.find((item) => item.value === next)
           if (option) change(option.value)
@@ -162,24 +170,22 @@ export function Choice<T extends string>({
           <Select.Value />
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </Select.Trigger>
-        <Select.Portal>
-          <Select.Content
-            position="popper"
-            sideOffset={4}
-            className="z-[10005] min-w-[120px] rounded bg-popover p-1 text-sm text-popover-foreground shadow-lg"
-          >
-            <Select.Viewport>
-              {options.map((item) => (
-                <Select.Item
-                  key={item.value}
-                  value={item.value}
-                  className="cursor-pointer rounded-sm px-2 py-1.5 outline-none data-[highlighted]:bg-muted data-[state=checked]:text-primary"
-                >
-                  <Select.ItemText>{item.label}</Select.ItemText>
-                </Select.Item>
-              ))}
-            </Select.Viewport>
-          </Select.Content>
+        <Select.Portal container={portalContainer}>
+          <Select.Positioner alignItemWithTrigger={false} sideOffset={4} className="z-[10005]">
+            <Select.Popup className="max-h-[min(20rem,var(--available-height))] min-w-[max(120px,var(--anchor-width))] overflow-auto rounded bg-popover p-1 text-sm text-popover-foreground shadow-lg">
+              <Select.List>
+                {options.map((item) => (
+                  <Select.Item
+                    key={item.value}
+                    value={item.value}
+                    className="cursor-pointer rounded-sm px-2 py-1.5 outline-none data-highlighted:bg-muted data-selected:text-primary"
+                  >
+                    <Select.ItemText>{item.label}</Select.ItemText>
+                  </Select.Item>
+                ))}
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
         </Select.Portal>
       </Select.Root>
     </div>

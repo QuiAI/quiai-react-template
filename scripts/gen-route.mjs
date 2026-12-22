@@ -40,6 +40,7 @@ const path = '/' + (group ? parts.slice(2) : parts).join('/') + (param ? '/$' + 
 const modulePath = resolve('src/router/modules', name + '.ts')
 const pagePath = resolve('src/features', ...folders, 'page.tsx')
 const server = await createServer({
+  cacheDir: 'node_modules/.vite-route-generator',
   server: { middlewareMode: true, watch: null, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
 })

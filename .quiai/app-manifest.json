@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T05:07:07.856Z",
+  "generated_at": "2026-12-22T06:22:18.552Z",
   "app": "quiai-react-template",
-  "commit_sha": "fc24886701bb8ed25695135c02bcdaafbc25e16d",
+  "commit_sha": "43089a69ff16f18479bc40c5e8c83c3e1ab51acb",
   "template_version": "0.1.0",
   "installed_blocks": [
     "ErrorFallback"
@@ -11,24 +11,56 @@
     "src/router/guard/route.ts",
     "src/router/modules/home.ts",
     "src/router/modules/index.ts",
+    "src/router/route-name.ts",
+    "src/router/routes/builtin-views.tsx",
     "src/router/routes/builtin.ts",
     "src/router/routes/index.ts"
   ],
   "features": [
-    "home"
+    "component",
+    "dashboard",
+    "home",
+    "login",
+    "management",
+    "orders",
+    "plugin",
+    "system",
+    "theme"
   ],
   "local_components": [
     {
+      "name": "ActionGuard",
+      "path": "src/components/action-guard.tsx",
+      "import_count": 0,
+      "props_keys": [],
+      "used_primitives": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
       "name": "Loading",
       "path": "src/components/loading.tsx",
-      "import_count": 2,
+      "import_count": 6,
       "props_keys": [
         "className",
         "iconOnly",
         "text"
       ],
       "used_primitives": [
-        "lucide-react"
+        "lucide-react",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "SessionExpiredDialog",
+      "path": "src/components/session-expired.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "radix-ui",
+        "react"
       ],
       "summary": ""
     },
@@ -78,6 +110,16 @@
       "summary": ""
     },
     {
+      "name": "ExceptionBase",
+      "path": "src/components/theme-config/exception-base.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
       "name": "HeaderTools",
       "path": "src/components/theme-config/header-tools.tsx",
       "import_count": 1,
@@ -85,6 +127,9 @@
         "children",
         "go",
         "mobile",
+        "onLogin",
+        "onLogout",
+        "onUserCenter",
         "pages",
         "userName"
       ],
@@ -101,7 +146,9 @@
       "path": "src/components/theme-config/mask-icon.tsx",
       "import_count": 3,
       "props_keys": [],
-      "used_primitives": [],
+      "used_primitives": [
+        "react"
+      ],
       "summary": ""
     },
     {
@@ -111,12 +158,17 @@
       "props_keys": [
         "active",
         "go",
-        "groupLabel",
+        "mobile",
         "pages",
+        "root",
+        "second",
+        "selectRoot",
+        "selectSecond",
         "title"
       ],
       "used_primitives": [
         "lucide-react",
+        "radix-ui",
         "react"
       ],
       "summary": ""
@@ -127,8 +179,10 @@
       "import_count": 1,
       "props_keys": [],
       "used_primitives": [
+        "@base-ui/react/checkbox",
         "lucide-react",
-        "radix-ui"
+        "radix-ui",
+        "react"
       ],
       "summary": ""
     },
@@ -138,6 +192,8 @@
       "import_count": 2,
       "props_keys": [],
       "used_primitives": [
+        "@base-ui/react/select",
+        "@base-ui/react/switch",
         "lucide-react",
         "radix-ui",
         "react",
@@ -159,6 +215,7 @@
       "import_count": 1,
       "props_keys": [],
       "used_primitives": [
+        "react",
         "sonner"
       ],
       "summary": ""
@@ -166,7 +223,7 @@
     {
       "name": "ThemeConfig",
       "path": "src/components/theme-config/settings.tsx",
-      "import_count": 11,
+      "import_count": 12,
       "props_keys": [
         "defaultOpen",
         "onOpenChange",
@@ -184,15 +241,88 @@
     {
       "name": "color-space",
       "path": "src/components/theme-config/settings/color-space.ts",
+      "import_count": 2,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": ""
+    },
+    {
+      "name": "name",
+      "path": "src/components/theme-config/settings/color/constant/name.ts",
+      "import_count": 6,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": "Map Of hex color values to color names"
+    },
+    {
+      "name": "palette",
+      "path": "src/components/theme-config/settings/color/constant/palette.ts",
       "import_count": 6,
       "props_keys": [],
       "used_primitives": [],
       "summary": ""
     },
     {
+      "name": "index",
+      "path": "src/components/theme-config/settings/color/index.ts",
+      "import_count": 3,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": ""
+    },
+    {
+      "name": "antd",
+      "path": "src/components/theme-config/settings/color/palette/antd.ts",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "colord"
+      ],
+      "summary": "Hue step"
+    },
+    {
+      "name": "index",
+      "path": "src/components/theme-config/settings/color/palette/index.ts",
+      "import_count": 3,
+      "props_keys": [],
+      "used_primitives": [
+        "colord"
+      ],
+      "summary": "get color palette by provided color"
+    },
+    {
+      "name": "recommend",
+      "path": "src/components/theme-config/settings/color/palette/recommend.ts",
+      "import_count": 4,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": "get recommended color palette by provided color"
+    },
+    {
+      "name": "colord",
+      "path": "src/components/theme-config/settings/color/shared/colord.ts",
+      "import_count": 3,
+      "props_keys": [],
+      "used_primitives": [
+        "colord",
+        "colord/plugins/lab",
+        "colord/plugins/mix",
+        "colord/plugins/names"
+      ],
+      "summary": "Add color alpha"
+    },
+    {
+      "name": "name",
+      "path": "src/components/theme-config/settings/color/shared/name.ts",
+      "import_count": 6,
+      "props_keys": [],
+      "used_primitives": [],
+      "summary": "Get color name"
+    },
+    {
       "name": "palette",
       "path": "src/components/theme-config/settings/palette.ts",
-      "import_count": 4,
+      "import_count": 6,
       "props_keys": [],
       "used_primitives": [],
       "summary": ""
@@ -200,7 +330,7 @@
     {
       "name": "recommend",
       "path": "src/components/theme-config/settings/recommend.ts",
-      "import_count": 5,
+      "import_count": 4,
       "props_keys": [],
       "used_primitives": [],
       "summary": ""
@@ -232,8 +362,13 @@
       "import_count": 1,
       "props_keys": [
         "active",
+        "activeHash",
+        "activeLocation",
         "activeTab",
         "groupLabel",
+        "onLogin",
+        "onLogout",
+        "onUserCenter",
         "pages",
         "tabPages",
         "themeConfig",
@@ -242,6 +377,24 @@
       ],
       "used_primitives": [
         "lucide-react",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "UserAvatar",
+      "path": "src/components/theme-config/user-avatar.tsx",
+      "import_count": 1,
+      "props_keys": [
+        "mobile",
+        "onLogin",
+        "onLogout",
+        "onUserCenter",
+        "userName"
+      ],
+      "used_primitives": [
+        "lucide-react",
+        "radix-ui",
         "react"
       ],
       "summary": ""
@@ -262,12 +415,49 @@
       "path": "src/features/home/page.tsx",
       "import_count": 1,
       "props_keys": [],
-      "used_primitives": [],
+      "used_primitives": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "LoginAgreement",
+      "path": "src/features/login/agreement.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "LoginPage",
+      "path": "src/features/login/page.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "@tanstack/react-query",
+        "@tanstack/react-router",
+        "lucide-react",
+        "react",
+        "sonner"
+      ],
       "summary": ""
     },
     {
       "name": "BasicLayout",
       "path": "src/layouts/basic-layout.tsx",
+      "import_count": 1,
+      "props_keys": [],
+      "used_primitives": [
+        "@tanstack/react-router",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "BlankLayout",
+      "path": "src/layouts/blank-layout.tsx",
       "import_count": 1,
       "props_keys": [],
       "used_primitives": [
@@ -286,13 +476,36 @@
         "react"
       ],
       "summary": "已关闭或失去权限的页面立即卸载。刷新仅重建当前页。"
+    },
+    {
+      "name": "RouteIcon",
+      "path": "src/layouts/menu-icons.tsx",
+      "import_count": 3,
+      "props_keys": [],
+      "used_primitives": [
+        "@iconify/react",
+        "lucide-react",
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "ConstantPage",
+      "path": "src/router/routes/builtin-views.tsx",
+      "import_count": 2,
+      "props_keys": [],
+      "used_primitives": [
+        "@tanstack/react-router",
+        "react"
+      ],
+      "summary": ""
     }
   ],
   "local_hooks": [
     {
       "name": "useThemeConfig",
       "path": "src/components/theme-config/index.ts",
-      "import_count": 2,
+      "import_count": 3,
       "params_signature": "",
       "used_apis": [],
       "summary": ""
@@ -300,9 +513,10 @@
     {
       "name": "useDarkMode",
       "path": "src/components/theme-config/preferences.ts",
-      "import_count": 25,
+      "import_count": 33,
       "params_signature": "",
       "used_apis": [
+        "defu",
         "usehooks-ts",
         "zustand",
         "zustand/middleware"
@@ -312,7 +526,7 @@
     {
       "name": "useApplyTheme",
       "path": "src/components/theme-config/theme-transition.ts",
-      "import_count": 4,
+      "import_count": 6,
       "params_signature": "",
       "used_apis": [
         "react",
@@ -332,6 +546,16 @@
       "summary": ""
     },
     {
+      "name": "useIconRender",
+      "path": "src/composables/icon.ts",
+      "import_count": 1,
+      "params_signature": "",
+      "used_apis": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
       "name": "useBasicLayout",
       "path": "src/composables/layout.ts",
       "import_count": 0,
@@ -340,9 +564,19 @@
       "summary": ""
     },
     {
+      "name": "useAppInfo",
+      "path": "src/composables/system.ts",
+      "import_count": 2,
+      "params_signature": "",
+      "used_apis": [
+        "ua-parser-js"
+      ],
+      "summary": "Device information for layout and capability detection, never for authentication."
+    },
+    {
       "name": "useAuth",
       "path": "src/hooks/business/auth.ts",
-      "import_count": 4,
+      "import_count": 5,
       "params_signature": "",
       "used_apis": [],
       "summary": ""
@@ -350,8 +584,18 @@
     {
       "name": "useCaptcha",
       "path": "src/hooks/business/captcha.ts",
-      "import_count": 0,
+      "import_count": 1,
       "params_signature": "send: (phone: string",
+      "used_apis": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
+      "name": "context",
+      "path": "src/hooks/common/context.ts",
+      "import_count": 0,
+      "params_signature": "",
       "used_apis": [
         "react"
       ],
@@ -360,7 +604,7 @@
     {
       "name": "useFormRules",
       "path": "src/hooks/common/form.ts",
-      "import_count": 1,
+      "import_count": 2,
       "params_signature": "",
       "used_apis": [
         "zod"
@@ -370,7 +614,7 @@
     {
       "name": "useRouterPush",
       "path": "src/hooks/common/router.ts",
-      "import_count": 2,
+      "import_count": 4,
       "params_signature": "",
       "used_apis": [
         "@tanstack/react-router"
@@ -385,6 +629,14 @@
       "used_apis": [
         "react"
       ],
+      "summary": ""
+    },
+    {
+      "name": "useActionGuard",
+      "path": "src/hooks/use-action-guard.ts",
+      "import_count": 1,
+      "params_signature": "options: GuardOptions = {}",
+      "used_apis": [],
       "summary": ""
     },
     {
@@ -408,14 +660,34 @@
       "summary": "使用截止时间校正后台标签页的计时偏差。start 会重新开始，resume 从暂停处继续。"
     },
     {
+      "name": "useLoadingEmpty",
+      "path": "src/hooks/use-loading-empty.ts",
+      "import_count": 0,
+      "params_signature": "initLoading = false, initEmpty = false",
+      "used_apis": [
+        "react"
+      ],
+      "summary": ""
+    },
+    {
       "name": "useLoading",
       "path": "src/hooks/use-loading.ts",
-      "import_count": 2,
+      "import_count": 4,
       "params_signature": "initialLoading = false",
       "used_apis": [
         "react"
       ],
       "summary": "手动加载和 run 的任务独立计数，最后一个任务结束后才解除忙碌状态。"
+    },
+    {
+      "name": "useOnline",
+      "path": "src/hooks/use-online.ts",
+      "import_count": 3,
+      "params_signature": "",
+      "used_apis": [
+        "react"
+      ],
+      "summary": ""
     },
     {
       "name": "usePermission",
@@ -426,6 +698,16 @@
         "react"
       ],
       "summary": "用于控制界面可见性。多项权限默认满足任意一项即可。"
+    },
+    {
+      "name": "useReload",
+      "path": "src/hooks/use-reload.ts",
+      "import_count": 0,
+      "params_signature": "",
+      "used_apis": [
+        "react"
+      ],
+      "summary": ""
     },
     {
       "name": "useRequest",
@@ -450,7 +732,7 @@
     {
       "name": "useDarkMode",
       "path": "src/layouts/preferences.ts",
-      "import_count": 24,
+      "import_count": 32,
       "params_signature": "",
       "used_apis": [],
       "summary": ""
@@ -468,7 +750,7 @@
     {
       "name": "useAuthStore",
       "path": "src/sdk/auth.tsx",
-      "import_count": 5,
+      "import_count": 6,
       "params_signature": "",
       "used_apis": [
         "react",
@@ -480,15 +762,23 @@
     {
       "name": "useAuthStore",
       "path": "src/sdk/index.ts",
-      "import_count": 2,
+      "import_count": 3,
       "params_signature": "",
       "used_apis": [],
       "summary": ""
     },
     {
+      "name": "useAppStore",
+      "path": "src/store/modules/app/index.ts",
+      "import_count": 3,
+      "params_signature": "",
+      "used_apis": [],
+      "summary": "Application actions share the same Registry store as the layout."
+    },
+    {
       "name": "useAccount",
       "path": "src/store/modules/auth/shared.ts",
-      "import_count": 14,
+      "import_count": 17,
       "params_signature": "",
       "used_apis": [
         "zustand"
@@ -498,7 +788,7 @@
     {
       "name": "useRouteStore",
       "path": "src/store/modules/route/index.ts",
-      "import_count": 2,
+      "import_count": 3,
       "params_signature": "",
       "used_apis": [
         "zustand"
@@ -518,7 +808,7 @@
     {
       "name": "useTabs",
       "path": "src/store/modules/tab/index.ts",
-      "import_count": 2,
+      "import_count": 3,
       "params_signature": "",
       "used_apis": [
         "@tanstack/react-router",

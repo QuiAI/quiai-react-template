@@ -1,5 +1,6 @@
 import React from 'react'
-import { Checkbox, RadioGroup } from 'radix-ui'
+import { RadioGroup } from 'radix-ui'
+import { Checkbox } from '@base-ui/react/checkbox'
 import { Check } from 'lucide-react'
 import sunny from './icons/sunny.svg'
 import night from './icons/nightlight-rounded.svg'
@@ -97,10 +98,8 @@ export function Appearance() {
                     <Checkbox.Root
                       aria-label={a.themeColor.followPrimary}
                       checked={s.isInfoFollowPrimary}
-                      onCheckedChange={(checked) =>
-                        update({ isInfoFollowPrimary: checked === true })
-                      }
-                      className="grid size-4 place-items-center rounded-[2px] border data-[state=checked]:border-primary data-[state=checked]:bg-primary"
+                      onCheckedChange={(checked) => update({ isInfoFollowPrimary: checked })}
+                      className="grid size-4 place-items-center rounded-[2px] border data-checked:border-primary data-checked:bg-primary"
                     >
                       <Checkbox.Indicator>
                         <Check className="size-3.5 text-white" strokeWidth={3} />
