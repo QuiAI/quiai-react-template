@@ -67,7 +67,7 @@ async function bootstrap() {
   if (!rootEl) return
   const root = createRoot(rootEl)
   root.render(<Loading className="min-h-dvh" />)
-  if (import.meta.env.DEV && import.meta.env.VITE_MOCK_ENABLED === 'Y') {
+  if (import.meta.env.VITE_MOCK_ENABLED === 'Y') {
     try {
       const { startMocks } = await import('@/mocks/browser')
       const stopMocks = await startMocks()
